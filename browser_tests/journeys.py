@@ -164,7 +164,7 @@ class BrowserJourneys(StaticLiveServerTestCase):
                 )
                 nav.get_by_role("link", name="Methodology", exact=True).click()
                 expect(self.page.get_by_role("heading", level=1)).to_have_text(
-                    "How to read Chartist"
+                    "How to read Kamerkaart"
                 )
                 self.assertEqual(
                     1, self.page.locator('a[href="/methodology/"]').count()
@@ -229,7 +229,7 @@ class BrowserJourneys(StaticLiveServerTestCase):
                 download = pending.value
                 self.assertTrue(
                     download.suggested_filename.startswith(
-                        f"chartist-map-{view.lower()}-"
+                        f"kamerkaart-{view.lower()}-"
                     )
                 )
                 self.assertEqual(
@@ -271,7 +271,7 @@ class BrowserJourneys(StaticLiveServerTestCase):
             self.page.locator("#download").click()
         download = pending.value
         self.assertTrue(
-            download.suggested_filename.startswith("chartist-map-2d-logos-")
+            download.suggested_filename.startswith("kamerkaart-2d-logos-")
         )
         self.assertEqual(
             b"\x89PNG\r\n\x1a\n", Path(download.path()).read_bytes()[:8]

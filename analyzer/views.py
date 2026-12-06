@@ -1,9 +1,13 @@
 from typing import Any
 from datetime import datetime
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import translation
+from django.utils.cache import patch_cache_control
 from django.views.generic import TemplateView, View
+from django.views.i18n import JavaScriptCatalog
 
 from scraper.models import ParliamentaryItem, Party, PartyLogo, PartySuccession
 from scraper.utils import PERIOD_START
@@ -115,3 +119,27 @@ class ComponentDetailView(TemplateView):
         context = super().get_context_data(**kwargs)
         context["number"] = kwargs["number"]
         return context
+
+
+class JavaScriptTranslationsView(JavaScriptCatalog):
+    """
+    The translations for the JavaScript (gettext, ngettext), in the language
+    the URL names (?lang=nl), not the visitor's language: the response is
+    cached for a year, also by shared caches such as a CDN, so the URL alone
+    must decide what it contains. Pages link it with
+    {% javascript_catalog %}. Only our own texts (LOCALE_PATHS), not the
+    admin's.
+    """
+
+    packages = ["analyzer"]
+
+    def get(
+        self, request: HttpRequest, *args: Any, **kwargs: Any
+    ) -> HttpResponse:
+        language = request.GET.get("lang", "")
+        if language not in dict(settings.LANGUAGES):
+            language = settings.LANGUAGE_CODE
+        with translation.override(language):
+            response: HttpResponse = super().get(request, *args, **kwargs)
+        patch_cache_control(response, public=True, max_age=365 * 24 * 60 * 60)
+        return response

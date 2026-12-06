@@ -1,6 +1,6 @@
-# Chartist
+# Kamerkaart
 
-This application is the backend server for Chartist, a tool designed to analyze and visualize voting patterns of political parties based on their voting records.
+Kamerkaart (code name: Chartist) is a tool designed to analyze and visualize voting patterns of political parties based on their voting records.
 
 ## Features
 - Import motions, votes and motion texts from the API of the Dutch House of Representatives (Tweede Kamer), kept in sync on every run
@@ -63,8 +63,15 @@ python manage.py import_data --refetch-texts
 python manage.py run_analysis
 ```
 
-Or let Celery do it every night at 00:15: one chained task imports the data
-and then runs the analysis after every successful import. This
+Or both in one go, as the nightly schedule does (the analysis is skipped when
+the import fails):
+
+```bash
+python manage.py nightly_update
+```
+
+Run that from cron or a scheduled job at the time in `NIGHTLY_UPDATE_CRON`
+(`Chartist/settings.py`, 00:15), or let Celery start it at that time. This
 needs a Redis server on `127.0.0.1:6379` (see `CELERY_BROKER_URL` in
 `Chartist/settings.py`; on Ubuntu: `sudo apt install redis-server`) and two
 processes next to the Django server:
@@ -81,6 +88,20 @@ Motion texts are downloaded when missing or when their publication identifier,
 document version, or version modification timestamp changes.
 A failed download keeps the previous text and is retried on the next import.
 
+## Error reports (Sentry)
+
+Set `SENTRY_DSN` in `Chartist/secrets/local.py` to send errors to Sentry
+(project `chartist`); without it nothing is sent, and nothing is sent while
+the tests run. Reports are marked `development` when `DEBUG` is on, else
+`production`. Sentry also receives performance traces (every request in
+development, one in ten in production) and the app's logs at INFO and above.
+Visitor details (IP addresses, cookies, request bodies) are kept out.
+
+The nightly update reports to Sentry as the cron monitor
+`chartist-nightly-update`. Sentry creates the monitor on the first run and
+raises an alert when a run fails, takes over an hour, or does not start
+within 30 minutes of its scheduled time.
+
 ## Party successions and aliases
 
 Successions (a party continuing under a new identity) are detected during the
@@ -94,13 +115,35 @@ the import too, and listed in the admin under *Party aliases*.
 ## Important urls
 - API Root (Interactive): `http://127.0.0.1:8000/api/v1/`
 - Data status (last sync, newest vote): `http://127.0.0.1:8000/api/v1/status/`
-- Admin Panel: `http://127.0.0.1:8000/admin/`
+- Admin Panel: `http://127.0.0.1:8000/project-admin/`
 - Home (landscape, agreement matrix, parties, axes): `http://127.0.0.1:8000/`
 - Party page (agreement with every party, timeline): `http://127.0.0.1:8000/party/<id>/`
 - Pair view (two parties compared): `http://127.0.0.1:8000/pair/<id>/<other_id>/`
 - PCA component (parties and motions behind an axis): `http://127.0.0.1:8000/component/<number>/`
 - Motion search: `http://127.0.0.1:8000/motions/`
 - Motion page (text, documents, votes): `http://127.0.0.1:8000/motion/<id>/`
+
+## Translations
+
+Texts are written in English in the code; the Dutch translations are in
+`locale/nl/LC_MESSAGES/`:
+
+- `django.po`: texts in the templates and the Python code;
+- `djangojs.po`: texts in the JavaScript, written as `t("...")` or
+  `tn(count, "...", "...")` (see `analyzer/static/chartist/app.js`). A text
+  that is only known at runtime, such as an API value, is marked where it is
+  written with `gettext_noop("...")`.
+
+After changing texts, collect them, translate the new or changed entries
+(entries marked `fuzzy` are ignored until checked), then compile:
+
+```bash
+python manage.py makemessages -l nl -d django
+python manage.py makemessages -l nl -d djangojs
+python manage.py compilemessages -l nl --ignore=.venv
+```
+
+The pages load the JavaScript translations from `/jsi18n/`.
 
 ## Development
 
@@ -120,5 +163,5 @@ python manage.py test browser_tests.journeys
 
 They exercise navigation at phone, tablet and desktop widths, the map controls,
 statistics, highlight choices, and the party/comparison/motion/axis journey.
-The real chart libraries load from their configured CDNs, so this suite needs
-network access. Screenshots are saved in `.browser-artifacts/`.
+The chart libraries and fonts are served from `analyzer/static/chartist/vendor/`,
+so this suite runs without network access. Screenshots are saved in `.browser-artifacts/`.

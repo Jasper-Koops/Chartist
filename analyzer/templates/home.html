@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load assets i18n %}
+{% load static assets i18n %}
 
 {% block title %}{% translate "How the Tweede Kamer votes" %}{% endblock %}
 {% block nav %}overview{% endblock %}
@@ -183,47 +183,9 @@
 {% endblock %}
 
 {% block libraries %}
-  <script src="https://cdn.jsdelivr.net/npm/plotly.js-gl3d-dist-min@4.1.1/plotly-gl3d.min.js" defer></script>
+  <script src="{% static 'chartist/vendor/plotly-gl3d-4.1.1.min.js' %}" defer></script>
 {% endblock %}
 
 {% block scripts %}
-  <script>
-    Object.assign(window.I18N, {
-      "Could not load the 3D chart library.": "{{ _("Could not load the 3D chart library.")|escapejs }}",
-      "Open fullscreen to explore the map.": "{{ _("Open fullscreen to explore the map.")|escapejs }}",
-      "Combined, the axes explain {share} of the differences.": "{{ _("Combined, the axes explain {share} of the differences.")|escapejs }}",
-      "Click a party to open it.": "{{ _("Click a party to open it.")|escapejs }}",
-      "Drag to turn the map, click a party to open it.": "{{ _("Drag to turn the map, click a party to open it.")|escapejs }}",
-      "of the differences →": "{{ _("of the differences →")|escapejs }}",
-      "→": "{{ _("→")|escapejs }}",
-      "across": "{{ _("across")|escapejs }}",
-      "up and down": "{{ _("up and down")|escapejs }}",
-      "depth": "{{ _("depth")|escapejs }}",
-      "What drives PC{number}": "{{ _("What drives PC{number}")|escapejs }}",
-      "No analysis yet. Run the analysis first.": "{{ _("No analysis yet. Run the analysis first.")|escapejs }}",
-      "across the map": "{{ _("across the map")|escapejs }}",
-      "the depth": "{{ _("the depth")|escapejs }}",
-      "a further pattern": "{{ _("a further pattern")|escapejs }}",
-      "Parties on PC{number}, from {from} to {to}": "{{ _("Parties on PC{number}, from {from} to {to}")|escapejs }}",
-      "of the differences between parties": "{{ _("of the differences between parties")|escapejs }}",
-      "The motions behind it": "{{ _("The motions behind it")|escapejs }}",
-      "No PCA scores yet. Run the analysis first.": "{{ _("No PCA scores yet. Run the analysis first.")|escapejs }}",
-      "No 3D scores yet. Run the analysis first.": "{{ _("No 3D scores yet. Run the analysis first.")|escapejs }}",
-      "Could not load the landscape: {error}": "{{ _("Could not load the landscape: {error}")|escapejs }}",
-      "Loading the map…": "{{ _("Loading the map…")|escapejs }}",
-      "Back to the page (Esc)": "{{ _("Back to the page (Esc)")|escapejs }}",
-      "Show the map on its own, filling the window": "{{ _("Show the map on its own, filling the window")|escapejs }}",
-      "Exit fullscreen": "{{ _("Exit fullscreen")|escapejs }}",
-      "Explore": "{{ _("Explore")|escapejs }}",
-      "Fullscreen": "{{ _("Fullscreen")|escapejs }}",
-      "{a} and {b}: {share} of {count} shared motions": "{{ _("{a} and {b}: {share} of {count} shared motions")|escapejs }}",
-      "Not compared: no shared motions, or the same party under a new name": "{{ _("Not compared: no shared motions, or the same party under a new name")|escapejs }}",
-      "Most with": "{{ _("Most with")|escapejs }}",
-      "Least with": "{{ _("Least with")|escapejs }}",
-      "Open party page": "{{ _("Open party page")|escapejs }}",
-      "No agreement matrix yet. Run the analysis first.": "{{ _("No agreement matrix yet. Run the analysis first.")|escapejs }}",
-      "Could not load agreement: {error}": "{{ _("Could not load agreement: {error}")|escapejs }}",
-    });
-  </script>
   <script type="module" src="{% asset 'chartist/home.js' %}"></script>
 {% endblock %}

@@ -114,7 +114,7 @@ export function registerMapExport(landscape) {
     const stamp = new Date().toISOString().slice(0, 10);
     el("a", {
       href: cropped.toDataURL("image/png"),
-      download: `chartist-map-${flat ? "2d" : "3d"}-${landscape.marks}-${stamp}.png`,
+      download: `kamerkaart-${flat ? "2d" : "3d"}-${landscape.marks}-${stamp}.png`,
     }).click();
   }
   const loadImage = (src) => new Promise((resolve, reject) => {

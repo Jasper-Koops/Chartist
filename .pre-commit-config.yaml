@@ -1,3 +1,6 @@
+# Downloaded third-party files (chart libraries, fonts) stay byte-for-byte as
+# published.
+exclude: ^analyzer/static/chartist/vendor/
 repos:
 - repo: local
   hooks:
@@ -53,3 +56,4 @@ repos:
         - celery
         - django_celery_beat
         - django-debug-toolbar
+        - sentry-sdk

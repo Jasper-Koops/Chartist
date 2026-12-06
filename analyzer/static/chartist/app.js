@@ -1,18 +1,23 @@
-// Chartist: helpers and header behaviour shared by every page.
+// Kamerkaart: helpers and header behaviour shared by every page.
 // Loaded before each page's own script, so these are plain globals.
 
 // ---------- Language ----------
-// The page's language (Dutch by default; the header switches it). Texts
-// built here are written in English and looked up in window.I18N, which the
-// templates fill with their translations (base.html for these, each page for
-// its own). {name} in a text is filled from `values`.
+// The page's language (Dutch by default; the header switches it). Texts are
+// written in English and translated with Django's JavaScript catalog
+// (/jsi18n/, loaded before this file), which provides gettext and ngettext.
+// `manage.py makemessages -d djangojs` collects every t(...) and tn(...)
+// text into locale/<language>/LC_MESSAGES/djangojs.po. A text that is only
+// known at runtime (e.g. an API value) must be marked where it is written,
+// with gettext_noop("..."), so that it is collected too.
+// {name} in a text is filled from `values`.
 const LANG = document.documentElement.lang || "nl";
-const t = (text, values = {}) =>
-  (window.I18N?.[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
+const fill = (text, values) =>
+  text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
+const t = (text, values = {}) => fill(gettext(text), values);
 // A count with its singular or plural text: tn(3, "{count} party",
 // "{count} parties").
 const tn = (count, one, other, values = {}) =>
-  t(count === 1 ? one : other, { ...values, count: number(count) });
+  fill(ngettext(one, other, count), { ...values, count: number(count) });
 // "FVD, PVV and Groep Markuszower", in the page's language.
 const listNames = (names) =>
   names.length > 1 ? t("{a} and {b}", { a: names.slice(0, -1).join(", "), b: names.at(-1) }) : names.join("");
@@ -172,10 +177,14 @@ const formatMonth = (value) =>
 
 const STATUS_CLASS = { Accepted: "accepted", Rejected: "rejected", Pending: "pending" };
 // The API's values (Accepted, For, ...) are English; shown translated.
+gettext_noop("Accepted"); gettext_noop("Rejected"); gettext_noop("Pending");
 const statusLabel = (status) => t(status);
 const statusBadge = (status) => el("span", { className: `badge ${STATUS_CLASS[status] || ""}` }, statusLabel(status));
 
-const VOTE_LABEL = { For: "For", Against: "Against", Split: "Evenly split", Abstain: "Did not vote" };
+const VOTE_LABEL = {
+  For: gettext_noop("For"), Against: gettext_noop("Against"),
+  Split: gettext_noop("Evenly split"), Abstain: gettext_noop("Did not vote"),
+};
 const VOTE_CLASS = { For: "for", Against: "against" };
 const voteBadge = (vote) =>
   el("span", { className: `badge ${VOTE_CLASS[vote] || ""}` }, t(VOTE_LABEL[vote] || "No vote"));

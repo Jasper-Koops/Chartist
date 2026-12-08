@@ -1,0 +1,488 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 12:55+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: analyzer/static/chartist/app.js:23
+msgid "{a} and {b}"
+msgstr "{a} en {b}"
+
+#: analyzer/static/chartist/app.js:172
+msgid "Unknown date"
+msgstr "Datum onbekend"
+
+#: analyzer/static/chartist/app.js:180
+msgid "Accepted"
+msgstr "Aangenomen"
+
+#: analyzer/static/chartist/app.js:180
+msgid "Rejected"
+msgstr "Verworpen"
+
+#: analyzer/static/chartist/app.js:180
+msgid "Pending"
+msgstr "In behandeling"
+
+#: analyzer/static/chartist/app.js:185
+#: analyzer/static/chartist/motion_detail.js:12
+msgid "For"
+msgstr "Voor"
+
+#: analyzer/static/chartist/app.js:185
+#: analyzer/static/chartist/motion_detail.js:13
+msgid "Against"
+msgstr "Tegen"
+
+#: analyzer/static/chartist/app.js:186
+#: analyzer/static/chartist/motion_detail.js:14
+msgid "Evenly split"
+msgstr "Gelijk verdeeld"
+
+#: analyzer/static/chartist/app.js:186
+#: analyzer/static/chartist/motion_detail.js:15
+msgid "Did not vote"
+msgstr "Niet gestemd"
+
+#: analyzer/static/chartist/app.js:190
+msgid "No vote"
+msgstr "Geen stem"
+
+#: analyzer/static/chartist/app.js:239
+msgid "Sync failed {when}"
+msgstr "Bijwerken mislukt {when}"
+
+#: analyzer/static/chartist/app.js:240
+msgid "Synced {when}"
+msgstr "Bijgewerkt {when}"
+
+#: analyzer/static/chartist/app.js:240
+msgid "Never synced"
+msgstr "Nog nooit bijgewerkt"
+
+#: analyzer/static/chartist/app.js:241
+msgid "Votes through {date}"
+msgstr "Stemmingen t/m {date}"
+
+#: analyzer/static/chartist/app.js:243
+msgid "Analysis {when}"
+msgstr "Analyse {when}"
+
+#: analyzer/static/chartist/app.js:243
+msgid "No analysis yet"
+msgstr "Nog geen analyse"
+
+#: analyzer/static/chartist/app.js:246
+msgid "Status unavailable"
+msgstr "Status niet beschikbaar"
+
+#: analyzer/static/chartist/app.js:344
+msgid "Parties"
+msgstr "Partijen"
+
+#: analyzer/static/chartist/app.js:352
+msgid "Searching..."
+msgstr "Zoeken..."
+
+#: analyzer/static/chartist/app.js:353
+msgid "Motions"
+msgstr "Moties"
+
+#: analyzer/static/chartist/app.js:357
+msgid "Type at least 3 letters to search motions."
+msgstr "Typ minstens 3 letters om moties te zoeken."
+
+#: analyzer/static/chartist/app.js:368
+msgid "No motions found."
+msgstr "Geen moties gevonden."
+
+#: analyzer/static/chartist/app.js:372
+msgid "Show all {count} matching motions"
+msgstr "Toon alle {count} gevonden moties"
+
+#: analyzer/static/chartist/app.js:377
+msgid "Could not search motions: {error}"
+msgstr "Moties zoeken mislukt: {error}"
+
+#: analyzer/static/chartist/component_detail.js:60
+msgid "How strongly this motion follows the pattern"
+msgstr "Hoe sterk deze motie het patroon volgt"
+
+#: analyzer/static/chartist/component_detail.js:61
+#: analyzer/static/chartist/motion_detail.js:101
+msgid "Weight"
+msgstr "Gewicht"
+
+#: analyzer/static/chartist/component_detail.js:65
+msgid "No motions."
+msgstr "Geen moties."
+
+#: analyzer/static/chartist/component_detail.js:74
+msgid "{high} motions share the strongest weight at the high end, and {low} at the low end: they have the same voting pattern, so the newest are shown."
+msgstr "{high} moties delen het sterkste gewicht aan de hoge kant, en {low} aan de lage kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
+
+#: analyzer/static/chartist/component_detail.js:78
+msgid "{count} motions share the strongest weight at the high end: they have the same voting pattern, so the newest are shown."
+msgstr "{count} moties delen het sterkste gewicht aan de hoge kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
+
+#: analyzer/static/chartist/component_detail.js:82
+msgid "{count} motions share the strongest weight at the low end: they have the same voting pattern, so the newest are shown."
+msgstr "{count} moties delen het sterkste gewicht aan de lage kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
+
+#: analyzer/static/chartist/component_detail.js:85
+msgid "The {limit} motions that follow this pattern most strongly on each side; newest first among equals."
+msgstr "De {limit} moties die dit patroon aan elke kant het sterkst volgen; bij gelijke stand de nieuwste eerst."
+
+#: analyzer/static/chartist/component_detail.js:93
+#: analyzer/static/chartist/home/overview.js:12
+msgid "No analysis yet. Run the analysis first."
+msgstr "Nog geen analyse. Voer eerst de analyse uit."
+
+#: analyzer/static/chartist/component_detail.js:100
+msgid "The newest analysis has no PC{number}."
+msgstr "De nieuwste analyse heeft geen PC{number}."
+
+#: analyzer/static/chartist/component_detail.js:105
+msgid "PC{number} captures {share} of all differences in how parties vote. Parties at one end vote for the motions below, parties at the other end against them."
+msgstr "PC{number} vat {share} van alle verschillen in hoe partijen stemmen. Partijen aan de ene kant stemmen voor de moties hieronder, partijen aan de andere kant ertegen."
+
+#: analyzer/static/chartist/component_detail.js:107
+msgid "Score per party in the analysis of {when}. Parties close together vote alike on these motions."
+msgstr "Score per partij in de analyse van {when}. Partijen dicht bij elkaar stemmen gelijk op deze moties."
+
+#: analyzer/static/chartist/component_detail.js:117
+#: analyzer/static/chartist/component_detail.js:119
+msgid "Mostly supported by {for}; opposed by {against}."
+msgstr "Vooral gesteund door {for}; tegengestemd door {against}."
+
+#: analyzer/static/chartist/component_detail.js:124
+msgid "Could not load the axis: {error}"
+msgstr "As laden mislukt: {error}"
+
+#: analyzer/static/chartist/home/export.js:93
+#: analyzer/static/chartist/home/map.js:614
+msgid "Combined, the axes explain {share} of the differences."
+msgstr "Samen verklaren de assen {share} van de verschillen."
+
+#: analyzer/static/chartist/home/map.js:62
+msgid "Could not load the 3D chart library."
+msgstr "De 3D-grafiekbibliotheek kon niet laden."
+
+#: analyzer/static/chartist/home/map.js:214
+msgid "Open fullscreen to explore the map."
+msgstr "Open volledig scherm om de kaart te verkennen."
+
+#: analyzer/static/chartist/home/map.js:215
+msgid "Click a party to open it."
+msgstr "Klik op een partij om die te openen."
+
+#: analyzer/static/chartist/home/map.js:215
+msgid "Drag to turn the map, click a party to open it."
+msgstr "Sleep om de kaart te draaien, klik op een partij om die te openen."
+
+#: analyzer/static/chartist/home/map.js:554
+msgid "of the differences →"
+msgstr "van de verschillen →"
+
+#: analyzer/static/chartist/home/map.js:554
+msgid "→"
+msgstr "→"
+
+#: analyzer/static/chartist/home/map.js:623
+msgid "across"
+msgstr "horizontaal"
+
+#: analyzer/static/chartist/home/map.js:623
+#: analyzer/static/chartist/home/overview.js:18
+msgid "up and down"
+msgstr "verticaal"
+
+#: analyzer/static/chartist/home/map.js:623
+msgid "depth"
+msgstr "diepte"
+
+#: analyzer/static/chartist/home/map.js:628
+#: analyzer/static/chartist/motion_detail.js:97
+msgid "What drives PC{number}"
+msgstr "Wat PC{number} bepaalt"
+
+#: analyzer/static/chartist/home/map.js:663
+msgid "No PCA scores yet. Run the analysis first."
+msgstr "Nog geen PCA-scores. Voer eerst de analyse uit."
+
+#: analyzer/static/chartist/home/map.js:671
+msgid "No 3D scores yet. Run the analysis first."
+msgstr "Nog geen 3D-scores. Voer eerst de analyse uit."
+
+#: analyzer/static/chartist/home/map.js:691
+msgid "Could not load the landscape: {error}"
+msgstr "Landschap laden mislukt: {error}"
+
+#: analyzer/static/chartist/home/map.js:715
+msgid "Loading the map…"
+msgstr "Kaart laden…"
+
+#: analyzer/static/chartist/home/map.js:731
+msgid "Back to the page (Esc)"
+msgstr "Terug naar de pagina (Esc)"
+
+#: analyzer/static/chartist/home/map.js:731
+msgid "Show the map on its own, filling the window"
+msgstr "Toon alleen de kaart, over het hele venster"
+
+#: analyzer/static/chartist/home/map.js:750
+msgid "Exit fullscreen"
+msgstr "Volledig scherm sluiten"
+
+#: analyzer/static/chartist/home/map.js:750
+msgid "Explore"
+msgstr "Verken"
+
+#: analyzer/static/chartist/home/map.js:750
+msgid "Fullscreen"
+msgstr "Volledig scherm"
+
+#: analyzer/static/chartist/home/overview.js:18
+msgid "across the map"
+msgstr "horizontaal op de kaart"
+
+#: analyzer/static/chartist/home/overview.js:18
+msgid "the depth"
+msgstr "de diepte"
+
+#: analyzer/static/chartist/home/overview.js:29
+msgid "Parties on PC{number}, from {from} to {to}"
+msgstr "Partijen op PC{number}, van {from} tot {to}"
+
+#: analyzer/static/chartist/home/overview.js:41
+msgid "a further pattern"
+msgstr "een verder patroon"
+
+#: analyzer/static/chartist/home/overview.js:43
+msgid "of the differences between parties"
+msgstr "van de verschillen tussen partijen"
+
+#: analyzer/static/chartist/home/overview.js:46
+msgid "The motions behind it"
+msgstr "De moties erachter"
+
+#: analyzer/static/chartist/home/overview.js:188
+msgid "{a} and {b}: {share} of {count} shared motions"
+msgstr "{a} en {b}: {share} van {count} gedeelde moties"
+
+#: analyzer/static/chartist/home/overview.js:194
+msgid "Not compared: no shared motions, or the same party under a new name"
+msgstr "Niet vergeleken: geen gedeelde moties, of dezelfde partij onder een nieuwe naam"
+
+#: analyzer/static/chartist/home/overview.js:255
+msgid "Most with"
+msgstr "Meest met"
+
+#: analyzer/static/chartist/home/overview.js:256
+msgid "Least with"
+msgstr "Minst met"
+
+#: analyzer/static/chartist/home/overview.js:258
+msgid "Open party page"
+msgstr "Partijpagina openen"
+
+#: analyzer/static/chartist/home/overview.js:284
+msgid "No agreement matrix yet. Run the analysis first."
+msgstr "Nog geen overeenstemmingsmatrix. Voer eerst de analyse uit."
+
+#: analyzer/static/chartist/home/overview.js:290
+#: analyzer/static/chartist/party_detail.js:304
+msgid "Could not load agreement: {error}"
+msgstr "Overeenstemming laden mislukt: {error}"
+
+#: analyzer/static/chartist/motion_detail.js:30
+msgid "No text available for this motion. See the documents for the official version."
+msgstr "Geen tekst beschikbaar voor deze motie. Zie de documenten voor de officiële versie."
+
+#: analyzer/static/chartist/motion_detail.js:45
+msgid "Official publication"
+msgstr "Officiële publicatie"
+
+#: analyzer/static/chartist/motion_detail.js:45
+msgid "PDF"
+msgstr "PDF"
+
+#: analyzer/static/chartist/motion_detail.js:52
+msgid "No documents linked."
+msgstr "Geen documenten gekoppeld."
+
+#: analyzer/static/chartist/motion_detail.js:58
+msgid "No votes recorded yet; they are sometimes published after the result."
+msgstr "Nog geen stemmen vastgelegd; die worden soms na de uitslag gepubliceerd."
+
+#: analyzer/static/chartist/motion_detail.js:62
+msgid "Votes as recorded per party. The result is decided by seats, not by the number of parties."
+msgstr "Stemmen zoals per partij vastgelegd. De uitslag wordt bepaald door zetels, niet door het aantal partijen."
+
+#: analyzer/static/chartist/motion_detail.js:68
+msgid "{title}: {count} parties"
+msgstr "{title}: {count} partijen"
+
+#: analyzer/static/chartist/motion_detail.js:74
+msgid "{count} party"
+msgid_plural "{count} parties"
+msgstr[0] "{count} partij"
+msgstr[1] "{count} partijen"
+
+#: analyzer/static/chartist/motion_detail.js:90
+msgid "Not part of the newest analysis."
+msgstr "Geen deel van de nieuwste analyse."
+
+#: analyzer/static/chartist/motion_detail.js:104
+msgid "Stronger than {share} of motions"
+msgstr "Sterker dan {share} van de moties"
+
+#: analyzer/static/chartist/motion_detail.js:108
+msgid "Hardly part of this pattern."
+msgstr "Nauwelijks deel van dit patroon."
+
+#: analyzer/static/chartist/motion_detail.js:109
+msgid "On this axis, a vote for it goes with {for}; against it, with {against}."
+msgstr "Op deze as hoort een stem vóór bij {for}; ertegen bij {against}."
+
+#: analyzer/static/chartist/motion_detail.js:125
+msgid "Could not load the motion: {error}"
+msgstr "Motie laden mislukt: {error}"
+
+#: analyzer/static/chartist/motion_list.js:37
+msgid "PC{number}: weight {weight}, stronger than {share} of motions"
+msgstr "PC{number}: gewicht {weight}, sterker dan {share} van de moties"
+
+#: analyzer/static/chartist/motion_list.js:60
+msgid "{count} motion matching “{query}”"
+msgid_plural "{count} motions matching “{query}”"
+msgstr[0] "{count} motie met “{query}”"
+msgstr[1] "{count} moties met “{query}”"
+
+#: analyzer/static/chartist/motion_list.js:61
+#: analyzer/static/chartist/pair_detail.js:159
+msgid "{count} motion"
+msgid_plural "{count} motions"
+msgstr[0] "{count} motie"
+msgstr[1] "{count} moties"
+
+#: analyzer/static/chartist/motion_list.js:71
+msgid "No motions match. Try fewer or other words."
+msgstr "Geen moties gevonden. Probeer minder of andere woorden."
+
+#: analyzer/static/chartist/motion_list.js:75
+#: analyzer/static/chartist/pair_detail.js:175
+msgid "Showing {shown} of {count}"
+msgstr "{shown} van {count} getoond"
+
+#: analyzer/static/chartist/motion_list.js:77
+#: analyzer/static/chartist/pair_detail.js:177
+msgid "Could not load motions: {error}"
+msgstr "Moties laden mislukt: {error}"
+
+#: analyzer/static/chartist/pair_detail.js:15
+msgid "{b} and {a} are the same party under a different name, so they are not compared. The motions below show their own recorded votes."
+msgstr "{b} en {a} zijn dezelfde partij onder een andere naam, dus ze worden niet vergeleken. De moties hieronder tonen hun eigen vastgelegde stemmen."
+
+#: analyzer/static/chartist/pair_detail.js:21
+msgid "{a} and {b} have not both voted on any motion."
+msgstr "{a} en {b} hebben niet allebei over een motie gestemd."
+
+#: analyzer/static/chartist/pair_detail.js:24
+msgid "{a} and {b} voted the same on {share} of the {count} motions they both voted on."
+msgstr "{a} en {b} stemden hetzelfde op {share} van de {count} moties waarover ze allebei stemden."
+
+#: analyzer/static/chartist/pair_detail.js:32
+msgid "Voted the same"
+msgstr "Hetzelfde gestemd"
+
+#: analyzer/static/chartist/pair_detail.js:33
+msgid "{a} for, {b} against"
+msgstr "{a} voor, {b} tegen"
+
+#: analyzer/static/chartist/pair_detail.js:34
+msgid "{a} against, {b} for"
+msgstr "{a} tegen, {b} voor"
+
+#: analyzer/static/chartist/pair_detail.js:63
+msgid "No month with enough shared motions yet."
+msgstr "Nog geen maand met genoeg gedeelde moties."
+
+#: analyzer/static/chartist/pair_detail.js:93
+#: analyzer/static/chartist/party_detail.js:152
+msgid "{share} of {count} shared motions"
+msgstr "{share} van {count} gedeelde moties"
+
+#: analyzer/static/chartist/pair_detail.js:141
+msgid "as"
+msgstr "als"
+
+#: analyzer/static/chartist/pair_detail.js:142
+msgid "Vote cast by the predecessor party"
+msgstr "Stem uitgebracht door de voorgangerpartij"
+
+#: analyzer/static/chartist/pair_detail.js:171
+msgid "No motions match."
+msgstr "Geen moties gevonden."
+
+#: analyzer/static/chartist/pair_detail.js:202
+msgid "Could not load the comparison: {error}"
+msgstr "Vergelijking laden mislukt: {error}"
+
+#: analyzer/static/chartist/party_detail.js:62
+msgid "Shown"
+msgstr "Getoond"
+
+#: analyzer/static/chartist/party_detail.js:62
+#: analyzer/static/chartist/party_detail.js:144
+msgid "Show"
+msgstr "Toon"
+
+#: analyzer/static/chartist/party_detail.js:73
+msgid "Remove from the chart"
+msgstr "Verwijder uit de grafiek"
+
+#: analyzer/static/chartist/party_detail.js:79
+msgid "No party highlighted. Hover a line, or use Show in the list."
+msgstr "Geen partij uitgelicht. Wijs een lijn aan, of gebruik Toon in de lijst."
+
+#: analyzer/static/chartist/party_detail.js:146
+msgid "Show {name} in the timeline"
+msgstr "Toon {name} in de tijdlijn"
+
+#: analyzer/static/chartist/party_detail.js:156
+msgid "Compare →"
+msgstr "Vergelijk →"
+
+#: analyzer/static/chartist/party_detail.js:169
+msgid "No agreement data yet. Run the analysis first."
+msgstr "Nog geen overeenstemmingsgegevens. Voer eerst de analyse uit."
+
+#: analyzer/static/chartist/party_detail.js:180
+msgid "This party has no shared motions with other parties."
+msgstr "Deze partij heeft geen gedeelde moties met andere partijen."
+
+#: analyzer/static/chartist/party_detail.js:200
+msgid "Could not load the timeline: {error}"
+msgstr "Tijdlijn laden mislukt: {error}"
+
+#: analyzer/static/chartist/party_detail.js:204
+msgid "No monthly agreement for this party yet."
+msgstr "Nog geen overeenstemming per maand voor deze partij."
+
+#: analyzer/static/chartist/party_detail.js:255
+msgid "{party}: {share} ({count} motions)"
+msgstr "{party}: {share} ({count} moties)"

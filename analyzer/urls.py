@@ -3,6 +3,7 @@ from django.urls import path
 from analyzer.views import (
     ComponentDetailView,
     HomeView,
+    JavaScriptTranslationsView,
     MethodologyView,
     MotionDetailView,
     MotionListView,
@@ -28,4 +29,9 @@ urlpatterns = [
     ),
     path("motions/", MotionListView.as_view(), name="motion-list"),
     path("motion/<int:pk>/", MotionDetailView.as_view(), name="motion-detail"),
+    path(
+        "jsi18n/",
+        JavaScriptTranslationsView.as_view(),
+        name="javascript-catalog",
+    ),
 ]

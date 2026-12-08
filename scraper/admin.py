@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django.utils.html import format_html
 from scraper.models import (
     ImportRun,
     Party,
     PartyAlias,
+    PartyLogo,
     ParliamentaryItem,
     PartySuccession,
     PartyVote,
@@ -68,3 +70,34 @@ class ImportRunAdmin(admin.ModelAdmin):
 class PartyAliasAdmin(admin.ModelAdmin):
     list_display = ["api_id", "party"]
     search_fields = ["api_id", "party__abbreviation", "party__name"]
+
+
+@admin.register(PartyLogo)
+class PartyLogoAdmin(admin.ModelAdmin):
+    """Read-only: logos come from the API during the import."""
+
+    list_display = ["party", "content_type", "size"]
+    search_fields = ["party__abbreviation", "party__name"]
+    fields = ["party", "content_type", "size", "preview"]
+    readonly_fields = fields
+
+    @admin.display(description="Size (bytes)")
+    def size(self, logo: PartyLogo) -> int:
+        return len(logo.image)
+
+    @admin.display(description="Preview")
+    def preview(self, logo: PartyLogo) -> str:
+        if not logo.party.logo_url:
+            return "-"
+        return format_html(
+            '<img src="{}" alt="" style="max-height: 80px">',
+            logo.party.logo_url,
+        )
+
+    def has_add_permission(self, request: object) -> bool:
+        return False
+
+    def has_change_permission(
+        self, request: object, obj: object = None
+    ) -> bool:
+        return False

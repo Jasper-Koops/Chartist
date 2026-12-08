@@ -10,10 +10,8 @@
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch { /* Use the system preference when storage is unavailable. */ }
   </script>
-  <title>{% block title %}Chartist{% endblock %} · Chartist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <title>{% block title %}Kamerkaart{% endblock %} · Kamerkaart</title>
+  <link rel="stylesheet" href="{% static 'chartist/vendor/fonts.css' %}">
   <link rel="stylesheet" href="{% asset 'chartist/app.css' %}">
   {% block styles %}{% endblock %}
 </head>
@@ -27,7 +25,7 @@
             <path d="M3 13V8M8 13V3M13 13V6"/>
           </svg>
         </span>
-        <span class="brand-name">Chartist</span>
+        <span class="brand-name">Kamerkaart</span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">{% translate "Menu" %}</button>
       <nav class="nav" id="main-nav" aria-label="{% translate 'Main' %}">
@@ -93,36 +91,7 @@
   </footer>
 
   {% block libraries %}{% endblock %}
-  <script>
-    // Translations for the texts app.js builds (see `t` there); each page
-    // adds its own.
-    window.I18N = {
-      "Unknown date": "{{ _("Unknown date")|escapejs }}",
-      "Accepted": "{{ _("Accepted")|escapejs }}",
-      "Rejected": "{{ _("Rejected")|escapejs }}",
-      "Pending": "{{ _("Pending")|escapejs }}",
-      "For": "{{ _("For")|escapejs }}",
-      "Against": "{{ _("Against")|escapejs }}",
-      "Evenly split": "{{ _("Evenly split")|escapejs }}",
-      "Did not vote": "{{ _("Did not vote")|escapejs }}",
-      "No vote": "{{ _("No vote")|escapejs }}",
-      "Sync failed {when}": "{{ _("Sync failed {when}")|escapejs }}",
-      "Synced {when}": "{{ _("Synced {when}")|escapejs }}",
-      "Never synced": "{{ _("Never synced")|escapejs }}",
-      "Votes through {date}": "{{ _("Votes through {date}")|escapejs }}",
-      "Analysis {when}": "{{ _("Analysis {when}")|escapejs }}",
-      "No analysis yet": "{{ _("No analysis yet")|escapejs }}",
-      "Status unavailable": "{{ _("Status unavailable")|escapejs }}",
-      "Parties": "{{ _("Parties")|escapejs }}",
-      "Motions": "{{ _("Motions")|escapejs }}",
-      "Searching...": "{{ _("Searching...")|escapejs }}",
-      "Type at least 3 letters to search motions.": "{{ _("Type at least 3 letters to search motions.")|escapejs }}",
-      "No motions found.": "{{ _("No motions found.")|escapejs }}",
-      "Show all {count} matching motions": "{{ _("Show all {count} matching motions")|escapejs }}",
-      "Could not search motions: {error}": "{{ _("Could not search motions: {error}")|escapejs }}",
-      "{a} and {b}": "{{ _("{a} and {b}")|escapejs }}",
-    };
-  </script>
+  <script src="{% javascript_catalog %}"></script>
   <script src="{% asset 'chartist/app.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>

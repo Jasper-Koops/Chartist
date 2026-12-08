@@ -1,7 +1,16 @@
+import logging
+import sys
+
+import sentry_sdk
+from sentry_sdk.integrations.logging import LoggingIntegration
 from importlib.util import find_spec
 from pathlib import Path
 from types import ModuleType
+from typing import TYPE_CHECKING
 from celery.schedules import crontab
+
+if TYPE_CHECKING:
+    from sentry_sdk._types import DataCollectionUserOptions
 
 local_secrets: ModuleType | None
 try:
@@ -155,10 +164,14 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Celery Settings
 CELERY_ENABLE_UTC = True
 CELERY_TIMEZONE = TIME_ZONE
+# When the nightly update runs (cron syntax, in TIME_ZONE). Used by Celery
+# beat and by the Sentry cron monitor; a cron job or scheduled job that runs
+# `manage.py nightly_update` must use the same time.
+NIGHTLY_UPDATE_CRON = "15 0 * * *"
 CELERY_BEAT_SCHEDULE = {
     "import_and_analyze": {
         "task": "scraper.tasks.import_and_analyze",
-        "schedule": crontab(minute=15, hour=0),
+        "schedule": crontab.from_string(NIGHTLY_UPDATE_CRON),
     },
 }
 CELERY_BROKER_URL = "redis://127.0.0.1:6379/0"
@@ -174,3 +187,39 @@ if DEBUG_TOOLBAR:
 INTERNAL_IPS = [
     "127.0.0.1",
 ]
+
+
+# Sentry: error reports and the nightly cron monitor. Off without a DSN, and
+# while the tests run (they raise errors on purpose).
+SENTRY_DSN: str = (
+    ""
+    if sys.argv[1:2] == ["test"]
+    else getattr(local_secrets, "SENTRY_DSN", "")
+)
+# The SDK collects visitor details by default; keep them out: no IP
+# addresses or user, no cookies, no request bodies. Behind a proxy the
+# visitor's IP is in a header (X-Forwarded-For, X-Real-IP, DO-Connecting-IP,
+# ...), so those are filtered as well. Checked in analyzer/tests/test_sentry.py.
+SENTRY_DATA_COLLECTION: "DataCollectionUserOptions" = {
+    "user_info": False,
+    "cookies": {"mode": "off"},
+    "http_bodies": [],
+    "http_headers": {
+        "request": {"mode": "denylist", "terms": ["forwarded", "-ip"]}
+    },
+}
+if SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        # The release is the git commit (or SENTRY_RELEASE when deployed
+        # without .git).
+        environment="development" if DEBUG else "production",
+        data_collection=SENTRY_DATA_COLLECTION,
+        # Performance traces: every request while developing, one in ten in
+        # production (enough for a low-traffic site, within the free quota).
+        traces_sample_rate=1.0 if DEBUG else 0.1,
+        # Sentry Logs: what the app logs at INFO and above (import progress,
+        # warnings). These hold no visitor details.
+        integrations=[LoggingIntegration(level=logging.INFO)],
+        _experiments={"agent_setup_complete": True},
+    )

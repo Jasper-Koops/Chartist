@@ -10,3 +10,7 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+# Sentry (optional): the project's DSN, from Sentry under Settings > Projects
+# > Client Keys. Leave empty to send nothing, e.g. on a development machine.
+# Reports are marked "development" when DEBUG is on, else "production".
+SENTRY_DSN = ""

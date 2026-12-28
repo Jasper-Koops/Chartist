@@ -30,8 +30,10 @@ def monitor_config() -> "MonitorConfig":
         "timezone": settings.TIME_ZONE,
         # Minutes the run may start late before Sentry reports it as missed.
         "checkin_margin": 30,
-        # Minutes the run may take; a full sync takes about 3.
-        "max_runtime": 60,
+        # Minutes the run may take; a full sync takes about 3. Just over the
+        # 30 minutes after which the job is stopped (.do/nightly-job.yaml),
+        # because a stopped run cannot report its own failure.
+        "max_runtime": 35,
         # Alert on the first failure, and resolve after one good run.
         "failure_issue_threshold": 1,
         "recovery_threshold": 1,

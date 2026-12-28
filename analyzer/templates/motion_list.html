@@ -25,9 +25,9 @@
     <li><a href="{% url 'home' %}">{% translate "Overview" %}</a></li>
     <li aria-current="page">{% translate "Motions" %}</li>
   </ol>
-  <p class="eyebrow">{% translate "Motion explorer" %}</p>
+  <p class="eyebrow">{% translate "Search motions" context "page label" %}</p>
   <h1>{% translate "Motions" %}</h1>
-  <p class="lead">{% translate "Search the title and text of every motion. Open one for its full text, the official documents and how each party voted." %}</p>
+  <p class="lead">{% translate "Search all motions by title and text. Click a motion for details, documents and votes by party." %}</p>
 {% endblock %}
 
 {% block content %}

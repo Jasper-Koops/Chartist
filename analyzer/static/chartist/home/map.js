@@ -211,7 +211,7 @@ export function createMap(state, renderAxes) {
 
   const touchScreen = matchMedia("(pointer: coarse)").matches;
   const heroHint = (flat) => touchScreen
-    ? t("Open fullscreen to explore the map.")
+    ? t("Fullscreen")
     : flat ? t("Click a party to open it.") : t("Drag to turn the map, click a party to open it.");
   const showHint = (flat) => {
     document.getElementById("hero-hint").textContent = heroHint(flat);
@@ -728,7 +728,7 @@ export function createMap(state, renderAxes) {
     fullscreenButton.setAttribute("aria-pressed", String(on));
     placeControls();
     fullscreenButton.querySelector("span").textContent = fullscreenLabel(on);
-    fullscreenButton.title = on ? t("Back to the page (Esc)") : t("Show the map on its own, filling the window");
+    fullscreenButton.title = on ? t("Back to the page (Esc)") : t("Full screen");
     if (landscape.has3d && window.Plotly) {
       const target = document.getElementById("plot-3d");
       // The whole window, above the docked controls, and the camera that

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from django.db import connection
@@ -78,7 +78,11 @@ class TestPartyViewSet(APITestCase):
         data: list[dict[str, Any]] = response.data.get("results", response.data)
         self.assertEqual(response.status_code, 200)
         abbreviations = [party["abbreviation"] for party in data]
-        self.assertEqual(abbreviations, sorted(abbreviations))
+        # The database decides how upper and lower case sort.
+        expected = Party.objects.order_by("abbreviation").values_list(
+            "abbreviation", flat=True
+        )
+        self.assertEqual(abbreviations, list(expected))
 
     def test_reverse_ordering_by_abbreviation(self) -> None:
         url = reverse("party-list")
@@ -86,7 +90,11 @@ class TestPartyViewSet(APITestCase):
         data: list[dict[str, Any]] = response.data.get("results", response.data)
         self.assertEqual(response.status_code, 200)
         abbreviations = [party["abbreviation"] for party in data]
-        self.assertEqual(abbreviations, sorted(abbreviations, reverse=True))
+        # The database decides how upper and lower case sort.
+        expected = Party.objects.order_by("-abbreviation").values_list(
+            "abbreviation", flat=True
+        )
+        self.assertEqual(abbreviations, list(expected))
 
 
 class TestPartyVoteViewSet(APITestCase):
@@ -816,6 +824,32 @@ class TestStatusSync(APITestCase):
         data = self.client.get(reverse("status")).data
         self.assertEqual(success.finished_at, data["last_synced_at"])
         self.assertEqual(failed.finished_at, data["last_sync_failed_at"])
+
+    def test_cut_off_sync_counts_as_failed_after_an_hour(self) -> None:
+        run = ImportRun.objects.create()
+        for minutes, failed in ((59, False), (61, True)):
+            with self.subTest(minutes=minutes):
+                started_at = timezone.now() - timedelta(minutes=minutes)
+                # started_at is set automatically on creation.
+                ImportRun.objects.filter(pk=run.pk).update(
+                    started_at=started_at
+                )
+                data = self.client.get(reverse("status")).data
+                self.assertEqual(
+                    started_at if failed else None,
+                    data["last_sync_failed_at"],
+                )
+
+    def test_cut_off_sync_is_forgotten_after_a_successful_one(self) -> None:
+        cut_off = ImportRun.objects.create()
+        ImportRun.objects.filter(pk=cut_off.pk).update(
+            started_at=timezone.now() - timedelta(days=1)
+        )
+        ImportRun.objects.create(
+            status=ImportRunStatus.SUCCEEDED, finished_at=timezone.now()
+        )
+        data = self.client.get(reverse("status")).data
+        self.assertIsNone(data["last_sync_failed_at"])
 
     def test_never_synced(self) -> None:
         data = self.client.get(reverse("status")).data

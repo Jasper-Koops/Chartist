@@ -382,8 +382,7 @@ class PCAComponentViewSet(ReadOnlyModelViewSet[PCAComponent]):
     def breakdown(self, request: Request, pk: str | None = None) -> Response:
         """
         What a component consists of: the party scores along it, and the
-        motions with the strongest positive and negative loadings, and how
-        many motions share each side's strongest loading.
+        motions with the strongest positive and negative loadings.
 
         Parties with a high score tend to vote for the motions with a
         positive loading and against those with a negative loading.
@@ -416,17 +415,6 @@ class PCAComponentViewSet(ReadOnlyModelViewSet[PCAComponent]):
                 for row in rows
             ]
 
-        def tied(extreme: float | None) -> int:
-            # Motions sharing the strongest loading of a side.
-            if extreme is None:
-                return 0
-            return loadings.filter(
-                loading__gte=extreme - 1e-9, loading__lte=extreme + 1e-9
-            ).count()
-
-        positive = motions("-loading")
-        negative = motions("loading")
-
         return Response(
             {
                 "id": component.id,
@@ -445,14 +433,8 @@ class PCAComponentViewSet(ReadOnlyModelViewSet[PCAComponent]):
                         "party"
                     ).order_by("-score")
                 ],
-                "positive": positive,
-                "negative": negative,
-                "tied_at_strongest_positive": tied(
-                    positive[0]["loading"] if positive else None
-                ),
-                "tied_at_strongest_negative": tied(
-                    negative[0]["loading"] if negative else None
-                ),
+                "positive": motions("-loading"),
+                "negative": motions("loading"),
             }
         )
 
@@ -518,12 +500,9 @@ class StatusView(APIView):
                 "last_synced_at": (
                     last_success.finished_at if last_success else None
                 ),
-                # Only set when the most recent sync failed.
+                # Only set when the most recent sync failed or was cut off.
                 "last_sync_failed_at": (
-                    latest_run.finished_at
-                    if latest_run
-                    and latest_run.status == ImportRunStatus.FAILED
-                    else None
+                    latest_run.failed_at if latest_run else None
                 ),
                 "earliest_vote_date": voted["earliest"],
                 "latest_vote_date": voted["latest"],

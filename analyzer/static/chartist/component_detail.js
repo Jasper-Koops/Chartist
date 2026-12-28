@@ -65,26 +65,6 @@ function renderMotions(listId, motions) {
   if (!motions.length) list.replaceChildren(el("li", { className: "empty-state" }, t("No motions.")));
 }
 
-// Motions sharing the strongest weight of a side have the same voting
-// pattern; when there are more than shown, say so.
-function tiesNote(data) {
-  const high = data.tied_at_strongest_positive > data.positive.length ? data.tied_at_strongest_positive : 0;
-  const low = data.tied_at_strongest_negative > data.negative.length ? data.tied_at_strongest_negative : 0;
-  if (high && low) {
-    return t("{high} motions share the strongest weight at the high end, and {low} at the low end: they have the same voting pattern, so the newest are shown.",
-      { high: number(high), low: number(low) });
-  }
-  if (high) {
-    return t("{count} motions share the strongest weight at the high end: they have the same voting pattern, so the newest are shown.",
-      { count: number(high) });
-  }
-  if (low) {
-    return t("{count} motions share the strongest weight at the low end: they have the same voting pattern, so the newest are shown.",
-      { count: number(low) });
-  }
-  return t("The {limit} motions that follow this pattern most strongly on each side; newest first among equals.", { limit: LIMIT });
-}
-
 (async () => {
   const meta = document.getElementById("meta");
   try {
@@ -102,7 +82,7 @@ function tiesNote(data) {
     }
     const data = await fetchJson(`/api/v1/pca-components/${component.id}/breakdown/?limit=${LIMIT}`);
     document.getElementById("lead").textContent = t(
-      "PC{number} captures {share} of all differences in how parties vote. Parties at one end vote for the motions below, parties at the other end against them.",
+      "PC{number} captures {share} of the differences in voting behaviour. Below are the motions that divide the two ends most clearly.",
       { number: NUMBER, share: pct(data.explained_variance, 1) });
     meta.textContent = t("Score per party in the analysis of {when}. Parties close together vote alike on these motions.",
       { when: formatDateTime(data.created_at) });
@@ -119,7 +99,8 @@ function tiesNote(data) {
       t("Mostly supported by {for}; opposed by {against}.", { for: listNames(low), against: listNames(high) });
     renderMotions("positive", data.positive);
     renderMotions("negative", data.negative);
-    document.getElementById("ties").textContent = tiesNote(data);
+    document.getElementById("ties").textContent = t(
+      "The {limit} motions on each side that divide the parties most clearly. Ties are sorted newest first.", { limit: LIMIT });
   } catch (error) {
     meta.textContent = t("Could not load the axis: {error}", { error: error.message });
   }

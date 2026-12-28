@@ -21,7 +21,7 @@
   <p class="eyebrow">{% translate "Axis of the political landscape" %}</p>
   <h1>{% blocktranslate %}What drives PC{{ number }}{% endblocktranslate %}</h1>
   <p class="lead" id="lead">
-    {% translate "Each axis is a voting pattern: a set of motions on which the parties at one end vote for and the parties at the other end vote against." %}
+    {% translate "Each axis is a voting pattern: motions on which the parties at one end vote differently from those at the other." %}
   </p>
   <div class="band-actions">
     <nav class="segmented on-band" id="components" aria-label="{% translate 'Axes' %}"></nav>
@@ -52,7 +52,7 @@
       <div class="card-head">
         <div>
           <h2 id="positive-title">{% translate "Motions at the high end" %}</h2>
-          <p id="positive-meta">{% translate "Supported by the parties with a high score, opposed by those with a low score." %}</p>
+          <p id="positive-meta">{% translate "Mostly supported by parties with a high score, mostly opposed by those with a low score." %}</p>
         </div>
       </div>
       <ul class="rows" id="positive"></ul>
@@ -61,7 +61,7 @@
       <div class="card-head">
         <div>
           <h2 id="negative-title">{% translate "Motions at the low end" %}</h2>
-          <p id="negative-meta">{% translate "Supported by the parties with a low score, opposed by those with a high score." %}</p>
+          <p id="negative-meta">{% translate "Mostly supported by parties with a low score, mostly opposed by those with a high score." %}</p>
         </div>
       </div>
       <ul class="rows" id="negative"></ul>

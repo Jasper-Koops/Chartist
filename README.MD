@@ -88,6 +88,25 @@ Motion texts are downloaded when missing or when their publication identifier,
 document version, or version modification timestamp changes.
 A failed download keeps the previous text and is retried on the next import.
 
+## Deployment
+
+The site runs on DigitalOcean App Platform from the `Dockerfile`, with a
+PostgreSQL development database. Without `Chartist/secrets/local.py` the
+settings come from environment variables: `SECRET_KEY` and `DATABASE_URL`
+(required), `ALLOWED_HOSTS` (comma-separated), `SENTRY_DSN` and
+`SITE_PASSWORD` (while set, visitors need this password; any user name).
+
+1. Open <https://cloud.digitalocean.com/apps/new?repo=https://github.com/Jasper-Koops/Chartist/tree/main>.
+   It reads `.do/deploy.template.yaml`. Fill in the secrets and check the price
+   before creating the app.
+2. Add the nightly job: paste `.do/nightly-job.yaml` into the app spec
+   (Settings > App Spec > Edit). The site is empty until this job has run;
+   the file explains how to run it right away.
+
+The container updates the database tables when it starts. PostgreSQL enforces
+the `max_length` of a field and SQLite does not, so run the tests against
+PostgreSQL after changing a model.
+
 ## Error reports (Sentry)
 
 Set `SENTRY_DSN` in `Chartist/secrets/local.py` to send errors to Sentry
@@ -99,7 +118,7 @@ Visitor details (IP addresses, cookies, request bodies) are kept out.
 
 The nightly update reports to Sentry as the cron monitor
 `chartist-nightly-update`. Sentry creates the monitor on the first run and
-raises an alert when a run fails, takes over an hour, or does not start
+raises an alert when a run fails, takes over 35 minutes, or does not start
 within 30 minutes of its scheduled time.
 
 ## Party successions and aliases

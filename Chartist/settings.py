@@ -1,4 +1,5 @@
 import logging
+import os
 import sys
 
 import sentry_sdk
@@ -12,35 +13,49 @@ from celery.schedules import crontab
 if TYPE_CHECKING:
     from sentry_sdk._types import DataCollectionUserOptions
 
+# Local settings come from Chartist/secrets/local.py. The server has no such
+# file: there everything comes from environment variables, which are set in
+# .do/deploy.template.yaml.
 local_secrets: ModuleType | None
 try:
     from .secrets import local as local_secrets
 except ImportError:
     local_secrets = None
-    raise ValueError("NO SECRETS LOADED")
 
 if local_secrets:
     BASE_DIR = local_secrets.BASE_DIR
+    SECRET_KEY = local_secrets.SECRET_KEY
+    DEBUG = local_secrets.DEBUG
+    ALLOWED_HOSTS = local_secrets.ALLOWED_HOSTS
+    DATABASES = local_secrets.DATABASES
+    SITE_PASSWORD = ""
 else:
-    BASE_DIR = Path(__file__).resolve().parent.parent
+    import dj_database_url
 
-SECRET_KEY = (
-    local_secrets.SECRET_KEY if local_secrets else "django-insecure-dev"
-)
-DEBUG = local_secrets.DEBUG if local_secrets else True
-ALLOWED_HOSTS = (
-    local_secrets.ALLOWED_HOSTS if local_secrets else ["127.0.0.1", "localhost"]
-)
-DATABASES = (
-    local_secrets.DATABASES
-    if local_secrets
-    else {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
+    if not os.environ.get("SECRET_KEY") or not os.environ.get("DATABASE_URL"):
+        raise ValueError(
+            "No settings: create Chartist/secrets/local.py, or set the "
+            "SECRET_KEY and DATABASE_URL environment variables"
+        )
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    SECRET_KEY = os.environ["SECRET_KEY"]
+    DEBUG = False
+    # Comma-separated. Add a new domain here (ALLOWED_HOSTS in the app's
+    # environment variables) when it is connected.
+    ALLOWED_HOSTS = [
+        host.strip()
+        for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
+        if host.strip()
+    ]
+    DATABASES = {
+        "default": dj_database_url.parse(
+            os.environ["DATABASE_URL"],
+            conn_max_age=60,
+            conn_health_checks=True,
+        )
     }
-)
+    # While set, visitors need this password (any user name) to see the site.
+    SITE_PASSWORD = os.environ.get("SITE_PASSWORD", "")
 # Application definition
 
 INSTALLED_APPS = [
@@ -68,6 +83,25 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+SERVER_MIDDLEWARE = [
+    "Chartist.middleware.HealthCheckMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise, so the password covers the static files too.
+    "Chartist.middleware.SitePasswordMiddleware",
+    # Serves the static files; there is no separate web server.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    *MIDDLEWARE[1:],
+]
+
+if not local_secrets:
+    MIDDLEWARE = SERVER_MIDDLEWARE
+    # HTTPS ends at DigitalOcean's proxy, which passes on the original scheme.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 ROOT_URLCONF = "Chartist.urls"
 
@@ -155,6 +189,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+if not local_secrets:
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    # File names get a hash of the content, so browsers can cache them forever.
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "Chartist.storage.StaticStorage"},
+    }
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -194,7 +235,11 @@ INTERNAL_IPS = [
 SENTRY_DSN: str = (
     ""
     if sys.argv[1:2] == ["test"]
-    else getattr(local_secrets, "SENTRY_DSN", "")
+    else (
+        getattr(local_secrets, "SENTRY_DSN", "")
+        if local_secrets
+        else os.environ.get("SENTRY_DSN", "")
+    )
 )
 # The SDK collects visitor details by default; keep them out: no IP
 # addresses or user, no cookies, no request bodies. Behind a proxy the

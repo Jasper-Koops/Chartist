@@ -10,7 +10,7 @@
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch { /* Use the system preference when storage is unavailable. */ }
   </script>
-  <title>{% block title %}Kamerkaart{% endblock %} · Kamerkaart</title>
+  <title>{% block full_title %}{% block title %}Kamerkaart{% endblock %} · Kamerkaart{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'chartist/vendor/fonts.css' %}">
   <link rel="stylesheet" href="{% asset 'chartist/app.css' %}">
   {% block styles %}{% endblock %}
@@ -34,7 +34,7 @@
         <a href="{% url 'home' %}" data-nav="overview">{% translate "Overview" %}</a>
         <a href="{% url 'component-detail' 1 %}" data-nav="axes">{% translate "Axes" %}</a>
         <a href="{% url 'motion-list' %}" data-nav="motions">{% translate "Motions" %}</a>
-        <a href="{% url 'methodology' %}" data-nav="methodology">{% translate "Methodology" %}</a>
+        <a href="{% url 'methodology' %}" data-nav="methodology">{% translate "How Kamerkaart works" %}</a>
       </nav>
       <div class="topbar-right">
         <div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="search-results">

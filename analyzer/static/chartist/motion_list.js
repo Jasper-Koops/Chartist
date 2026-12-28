@@ -68,7 +68,7 @@ async function load(reset) {
           axisChips(motion.axes || [])),
       )));
     }
-    if (!data.count) list.append(el("li", { className: "empty-state" }, t("No motions match. Try fewer or other words.")));
+    if (!data.count) list.append(el("li", { className: "empty-state" }, t("No motions found. Try a different search term.")));
     offset += data.results.length;
     moreBox.hidden = !data.next;
     document.getElementById("shown").textContent =

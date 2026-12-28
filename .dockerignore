@@ -1,0 +1,15 @@
+# Only what the server needs; never local secrets or data.
+.*
+**/__pycache__
+**/*.pyc
+Chartist/secrets/local.py
+*.sqlite3
+dump.rdb
+sources
+scripts
+browser_tests
+*.md
+*.MD
+*.csv
+*.xlsx
+*.ods

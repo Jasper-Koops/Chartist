@@ -51,8 +51,8 @@ msgstr "Moties"
 
 #: analyzer/templates/base.html:38 analyzer/templates/methodology.html:4
 #: analyzer/templates/methodology.html:11
-msgid "Methodology"
-msgstr "Verantwoording"
+msgid "How Kamerkaart works"
+msgstr "Hoe werkt Kamerkaart?"
 
 #: analyzer/templates/base.html:46
 msgid "Search parties and motions"
@@ -68,11 +68,11 @@ msgstr "Donkere modus"
 
 #: analyzer/templates/base.html:62
 msgid "Switch to light mode"
-msgstr "Lichte modus inschakelen"
+msgstr "Lichte modus"
 
 #: analyzer/templates/base.html:63
 msgid "Switch to dark mode"
-msgstr "Donkere modus inschakelen"
+msgstr "Donkere modus"
 
 #: analyzer/templates/base.html:88
 msgid "Data:"
@@ -120,11 +120,11 @@ msgstr "Wat PC%(number)s bepaalt"
 
 #: analyzer/templates/component_detail.html:24
 msgid ""
-"Each axis is a voting pattern: a set of motions on which the parties at one "
-"end vote for and the parties at the other end vote against."
+"Each axis is a voting pattern: motions on which the parties at one end vote "
+"differently from those at the other."
 msgstr ""
-"Elke as is een stempatroon: een groep moties waarvoor de partijen aan de ene "
-"kant stemmen en de partijen aan de andere kant tegen."
+"Elke as is een stempatroon: moties waarbij de partijen aan de ene kant "
+"anders stemmen dan die aan de andere kant."
 
 #: analyzer/templates/component_detail.html:35
 #, python-format
@@ -137,11 +137,11 @@ msgstr "Moties aan de hoge kant"
 
 #: analyzer/templates/component_detail.html:55
 msgid ""
-"Supported by the parties with a high score, opposed by those with a low "
-"score."
+"Mostly supported by parties with a high score, mostly opposed by those with "
+"a low score."
 msgstr ""
-"Gesteund door de partijen met een hoge score, tegengestemd door die met een "
-"lage score."
+"Vooral partijen met een hoge score stemden voor, vooral partijen met een "
+"lage score tegen."
 
 #: analyzer/templates/component_detail.html:63
 msgid "Motions at the low end"
@@ -149,15 +149,15 @@ msgstr "Moties aan de lage kant"
 
 #: analyzer/templates/component_detail.html:64
 msgid ""
-"Supported by the parties with a low score, opposed by those with a high "
-"score."
+"Mostly supported by parties with a low score, mostly opposed by those with a "
+"high score."
 msgstr ""
-"Gesteund door de partijen met een lage score, tegengestemd door die met een "
-"hoge score."
+"Vooral partijen met een lage score stemden voor, vooral partijen met een "
+"hoge score tegen."
 
 #: analyzer/templates/home.html:4
 msgid "How the Tweede Kamer votes"
-msgstr "Hoe de Tweede Kamer stemt"
+msgstr "Kamerkaart"
 
 #: analyzer/templates/home.html:15 analyzer/templates/home.html:17
 msgid "On this page"
@@ -180,20 +180,20 @@ msgid "The political landscape"
 msgstr "Het politieke landschap"
 
 #: analyzer/templates/home.html:40
-msgid "Tweede Kamer · voting analysis"
-msgstr "Tweede Kamer · stemanalyse"
+msgid "Kamerkaart – voting analysis"
+msgstr "Kamerkaart – stemanalyse"
 
 #: analyzer/templates/home.html:41
-msgid "Who votes with whom in Dutch parliament"
-msgstr "Wie stemt met wie in de Tweede Kamer"
+msgid "Voting patterns in the Dutch House of Representatives"
+msgstr "Stemgedrag in de Tweede Kamer"
 
 #: analyzer/templates/home.html:42
-msgid "Close together means voting alike."
-msgstr "Dicht bij elkaar betekent: gelijk stemmen."
+msgid "The closer together they are, the more often they vote alike."
+msgstr "Hoe dichter bij elkaar, hoe vaker ze hetzelfde stemmen."
 
 #: analyzer/templates/home.html:42
 msgid "Drag to turn the map, click a party to open it."
-msgstr "Sleep om de kaart te draaien, klik op een partij om die te openen."
+msgstr "Sleep om te draaien, klik om een partij te openen."
 
 #: analyzer/templates/home.html:45
 msgid "colour shows the main divide"
@@ -236,8 +236,8 @@ msgid "Clear the highlight"
 msgstr "Uitlichting wissen"
 
 #: analyzer/templates/home.html:89
-msgid "Show the map on its own, filling the window"
-msgstr "Toon alleen de kaart, over het hele venster"
+msgid "Full screen"
+msgstr "Volledig scherm"
 
 #: analyzer/templates/home.html:92
 msgid "Fullscreen"
@@ -293,15 +293,16 @@ msgstr "Wat de assen van de kaart betekenen"
 
 #: analyzer/templates/home.html:132
 msgid ""
-"Each axis is one pattern in how parties vote, found by principal component "
-"analysis. Its share says how much of all differences between parties it "
-"captures. The map uses the same scale in every direction, so distances "
-"compare fairly."
+"Each axis represents a pattern in how parties vote, identified using "
+"principal component analysis. The percentage shows how much of the total "
+"variation between parties the axis explains. All axes use the same scale, so "
+"distances can be compared in any direction."
 msgstr ""
-"Elke as is één patroon in hoe partijen stemmen, gevonden met "
-"hoofdcomponentenanalyse. Het aandeel zegt hoeveel van alle verschillen "
-"tussen partijen de as vat. De kaart gebruikt in elke richting dezelfde "
-"schaal, dus afstanden zijn eerlijk te vergelijken."
+"Elke as toont een patroon in het stemgedrag van partijen. Het percentage "
+"geeft aan welk deel van alle verschillen tussen partijen de as verklaart. "
+"Alle assen hebben dezelfde schaal, dus je kunt afstanden in elke richting "
+"met elkaar vergelijken. De assen zijn berekend met een "
+"hoofdcomponentenanalyse."
 
 #: analyzer/templates/home.html:134
 msgid "Show the parties as"
@@ -313,10 +314,10 @@ msgstr "Toon"
 
 #: analyzer/templates/home.html:141
 msgid ""
-"Parties that started later in the period are placed using only the motions "
-"they voted on."
+"For parties that entered the House later, only the motions they voted on "
+"count."
 msgstr ""
-"Partijen die later in de periode begonnen, staan op basis van alleen de "
+"Bij partijen die later in de Kamer kwamen (afsplitsingen), tellen alleen de "
 "moties waarover zij stemden."
 
 #: analyzer/templates/home.html:148
@@ -325,13 +326,12 @@ msgstr "Hoe vaak ze gelijk stemmen"
 
 #: analyzer/templates/home.html:149
 msgid ""
-"The share of motions on which two parties voted the same, out of those they "
-"both voted on. Parties that vote alike are grouped, so blocs show as dark "
-"squares along the diagonal."
+"Each cell shows how often two parties voted the same way. Only motions they "
+"both voted on are counted. Click a cell to compare the two parties in detail."
 msgstr ""
-"Het aandeel moties waarop twee partijen hetzelfde stemden, van de moties "
-"waarover ze allebei stemden. Partijen die gelijk stemmen staan bij elkaar, "
-"dus blokken verschijnen als donkere vlakken langs de diagonaal."
+"Elk vakje laat zien hoe vaak twee partijen hetzelfde stemden. Alleen moties "
+"waarover ze allebei hebben gestemd worden meegeteld. Klik op een vakje om de "
+"twee partijen in detail te vergelijken."
 
 #: analyzer/templates/home.html:153
 msgid "Highlighting"
@@ -346,19 +346,20 @@ msgstr ""
 "naam om de partij te openen."
 
 #: analyzer/templates/home.html:171
-msgid "Every party, its closest and furthest"
-msgstr "Elke partij, haar naaste en verste"
+msgid "Most and least similar party"
+msgstr "Meeste en minste overeenkomst per partij"
 
 #: analyzer/templates/home.html:172
 msgid ""
-"The party each one votes with most often, and the one it votes with least."
+"The party each party votes with most often, and the one it votes with least "
+"often."
 msgstr ""
-"De partij waarmee elke partij het vaakst gelijk stemt, en die waarmee het "
-"minst."
+"Per partij zie je met welke andere partij ze het vaakst en het minst vaak "
+"hetzelfde stemt."
 
 #: analyzer/templates/home.html:174
 msgid "Order the parties"
-msgstr "Orden de partijen"
+msgstr "Sorteer de partijen"
 
 #: analyzer/templates/home.html:175
 msgid "Order"
@@ -413,17 +414,6 @@ msgstr ""
 "stemmingen bepaalt de meerderheid van de deelnemende fractieleden dat "
 "standpunt. Een gelijke verdeling wordt apart van niet-deelname opgeslagen en "
 "telt als deelname."
-
-#: analyzer/templates/methodology.html:24
-msgid ""
-"The dates shown are voting-session dates where available. Monthly "
-"comparisons fall back to the record's modification date when the voting date "
-"is missing. Official publications remain the source for the motion's wording."
-msgstr ""
-"De getoonde datums zijn waar mogelijk de datums van de stemmingen. "
-"Vergelijkingen per maand gebruiken de wijzigingsdatum van het record als de "
-"stemmingsdatum ontbreekt. De officiële publicatie blijft de bron voor de "
-"tekst van de motie."
 
 #: analyzer/templates/methodology.html:29
 msgid "Parties that continue under another name"
@@ -645,11 +635,11 @@ msgstr "Op de assen van de kaart"
 
 #: analyzer/templates/motion_detail.html:81
 msgid ""
-"How strongly this motion follows each voting pattern of the map, compared "
-"with all motions. Open an axis to see the motions that drive it."
+"How well does this motion fit the voting patterns on the map? Open an axis "
+"to see the motions most strongly linked to it."
 msgstr ""
-"Hoe sterk deze motie elk stempatroon van de kaart volgt, vergeleken met alle "
-"moties. Open een as voor de moties die haar bepalen."
+"Hoe goed past deze motie bij de stempatronen op de kaart? Open een as om de "
+"moties te zien die er het sterkst bij horen."
 
 #: analyzer/templates/motion_detail.html:94
 msgid "How parties voted"
@@ -660,16 +650,17 @@ msgid "Documents"
 msgstr "Documenten"
 
 #: analyzer/templates/motion_list.html:28
-msgid "Motion explorer"
-msgstr "Moties verkennen"
+msgctxt "page label"
+msgid "Search motions"
+msgstr "Moties doorzoeken"
 
 #: analyzer/templates/motion_list.html:30
 msgid ""
-"Search the title and text of every motion. Open one for its full text, the "
-"official documents and how each party voted."
+"Search all motions by title and text. Click a motion for details, documents "
+"and votes by party."
 msgstr ""
-"Zoek in de titel en tekst van elke motie. Open er een voor de volledige "
-"tekst, de officiële documenten en hoe elke partij stemde."
+"Doorzoek alle moties op titel en tekst. Klik op een motie voor de details, "
+"documenten en stemmen per partij."
 
 #: analyzer/templates/motion_list.html:38
 msgid "Search motions"
@@ -771,7 +762,7 @@ msgstr "%(a)s tegen, %(b)s voor"
 #: analyzer/templates/pair_detail.html:39
 #: analyzer/templates/party_detail.html:68
 msgid "Agreement over time"
-msgstr "Overeenstemming door de tijd"
+msgstr "Overeenkomst door de tijd heen"
 
 #: analyzer/templates/pair_detail.html:40
 msgid ""
@@ -785,8 +776,8 @@ msgid "Monthly agreement"
 msgstr "Overeenstemming per maand"
 
 #: analyzer/templates/pair_detail.html:50
-msgid "How their votes compare"
-msgstr "Hoe hun stemmen zich verhouden"
+msgid "Voting record comparison"
+msgstr "Vergelijking stemgedrag"
 
 #: analyzer/templates/pair_detail.html:51
 msgid "Motions on which both voted for or against."
@@ -827,20 +818,24 @@ msgstr "Logo van %(name)s"
 #: analyzer/templates/party_detail.html:23
 #, python-format
 msgid ""
-"Continues <a href=\"%(url)s\">%(name)s</a> since %(date)s. Its votes from "
-"before then count as %(abbreviation)s's on this page."
+"%(abbreviation)s has been the continuation of <a href=\"%(url)s\">%(name)s</"
+"a> since %(date)s. Votes cast before that date are counted as "
+"%(abbreviation)s votes on this page."
 msgstr ""
-"Zet <a href=\"%(url)s\">%(name)s</a> voort sinds %(date)s. De stemmen van "
-"daarvoor tellen op deze pagina als die van %(abbreviation)s."
+"%(abbreviation)s is sinds %(date)s de voortzetting van <a "
+"href=\"%(url)s\">%(name)s</a>. Stemmen van vóór die datum tellen op deze "
+"pagina mee als stemmen van %(abbreviation)s."
 
 #: analyzer/templates/party_detail.html:35
 #, python-format
 msgid ""
-"Continued as <a href=\"%(url)s\">%(name)s</a> since %(date)s. This page "
-"shows only the votes of %(abbreviation)s itself, so it ends then."
+"%(abbreviation)s has continued as <a href=\"%(url)s\">%(name)s</a> since "
+"%(date)s. This page only shows votes cast by %(abbreviation)s itself, up to "
+"that date."
 msgstr ""
-"Voortgezet als <a href=\"%(url)s\">%(name)s</a> sinds %(date)s. Deze pagina "
-"toont alleen de stemmen van %(abbreviation)s zelf, dus hij eindigt dan."
+"%(abbreviation)s is sinds %(date)s voortgezet als <a "
+"href=\"%(url)s\">%(name)s</a>. Deze pagina toont alleen de stemmen van "
+"%(abbreviation)s zelf, tot die datum."
 
 #: analyzer/templates/party_detail.html:43
 msgid "of votes taken part in"
@@ -848,11 +843,11 @@ msgstr "van de stemmingen meegedaan"
 
 #: analyzer/templates/party_detail.html:44
 msgid "votes most often with"
-msgstr "stemt het vaakst met"
+msgstr "Meest eens met"
 
 #: analyzer/templates/party_detail.html:45
 msgid "votes least often with"
-msgstr "stemt het minst vaak met"
+msgstr "Minst eens met"
 
 #: analyzer/templates/party_detail.html:46
 msgid "average agreement with the others"
@@ -873,13 +868,13 @@ msgstr ""
 
 #: analyzer/templates/party_detail.html:69
 msgid ""
-"Per calendar month. Months with fewer than 50 shared motions are left empty. "
-"Hover a line to see which party it is; use <em>Show</em> to keep it "
-"highlighted."
+"By calendar month; months with fewer than 50 shared motions are left blank. "
+"Hover over a line to see the party, or pick one under <em>Show</em> to keep "
+"it highlighted."
 msgstr ""
-"Per kalendermaand. Maanden met minder dan 50 gedeelde moties blijven leeg. "
-"Wijs een lijn aan om te zien welke partij het is; gebruik <em>Toon</em> om "
-"haar uitgelicht te houden."
+"Per kalendermaand; maanden met minder dan 50 gedeelde moties blijven leeg. "
+"Wijs een lijn aan om de partij te zien, of kies er een bij <em>Toon</em> om "
+"die uitgelicht te houden."
 
 #: analyzer/templates/party_detail.html:72
 msgid "Show all"

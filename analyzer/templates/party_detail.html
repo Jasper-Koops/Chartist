@@ -21,8 +21,9 @@
     <span>
       {% url 'party-detail' continues.predecessor.id as predecessor_url %}
       {% blocktranslate trimmed with url=predecessor_url name=continues.predecessor.name date=continues.date|date:"j F Y" abbreviation=party.abbreviation %}
-        Continues <a href="{{ url }}">{{ name }}</a> since {{ date }}. Its votes
-        from before then count as {{ abbreviation }}'s on this page.
+        {{ abbreviation }} has been the continuation of <a href="{{ url }}">{{ name }}</a>
+        since {{ date }}. Votes cast before that date are counted as
+        {{ abbreviation }} votes on this page.
       {% endblocktranslate %}
     </span>
   </p>
@@ -33,8 +34,9 @@
     <span>
       {% url 'party-detail' continued_as.successor.id as successor_url %}
       {% blocktranslate trimmed with url=successor_url name=continued_as.successor.name date=continued_as.date|date:"j F Y" abbreviation=party.abbreviation %}
-        Continued as <a href="{{ url }}">{{ name }}</a> since {{ date }}. This
-        page shows only the votes of {{ abbreviation }} itself, so it ends then.
+        {{ abbreviation }} has continued as <a href="{{ url }}">{{ name }}</a>
+        since {{ date }}. This page only shows votes cast by
+        {{ abbreviation }} itself, up to that date.
       {% endblocktranslate %}
     </span>
   </p>
@@ -66,7 +68,7 @@
         <div class="card-head">
           <div>
             <h2>{% translate "Agreement over time" %}</h2>
-            <p id="timeline-meta">{% blocktranslate trimmed %}Per calendar month. Months with fewer than 50 shared motions are left empty. Hover a line to see which party it is; use <em>Show</em> to keep it highlighted.{% endblocktranslate %}</p>
+            <p id="timeline-meta">{% blocktranslate trimmed %}By calendar month; months with fewer than 50 shared motions are left blank. Hover over a line to see the party, or pick one under <em>Show</em> to keep it highlighted.{% endblocktranslate %}</p>
           </div>
           <div class="tools">
             <button class="btn small" type="button" id="show-all">{% translate "Show all" %}</button>

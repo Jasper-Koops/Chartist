@@ -224,7 +224,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
   place-items: center;
 }
 .brand-mark svg { width: 14px; height: 14px; }
-.nav { display: flex; gap: 2px; }
+.nav { display: flex; flex: none; gap: 2px; white-space: nowrap; }
 .menu-toggle { display: none; }
 .nav a {
   color: var(--band-ink-2);
@@ -235,7 +235,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 }
 .nav a:hover { color: var(--band-ink); background: var(--band-tile); text-decoration: none; }
 .nav a.active, .nav a[aria-current="page"] { color: var(--band-ink); background: var(--surface-2); }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-right { min-width: 0; margin-left: auto; display: flex; align-items: center; gap: 14px; }
 
 /* Language switch: NL | EN, the current one marked. */
 .lang-switch { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--band-border); border-radius: 8px; }

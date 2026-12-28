@@ -32,6 +32,7 @@ class MethodologyView(TemplateView):
             period_start=datetime.fromisoformat(PERIOD_START).date(),
             fit_coverage=PCA_FIT_COVERAGE * 100,
             minimum_projected_votes=PCA_MIN_PROJECTED_VOTES,
+            nl=translation.get_language() == "nl",
         )
         return context
 

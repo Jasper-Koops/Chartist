@@ -1,73 +1,126 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load assets i18n %}
+{% comment %}How Kamerkaart works, with widgets (methodology.js). Both languages
+are in this file; `nl` comes from the view.{% endcomment %}
 
-{% block title %}{% translate "Methodology" %}{% endblock %}
+{% block title %}{% translate "How Kamerkaart works" %}{% endblock %}
 {% block nav %}methodology{% endblock %}
 {% block band_class %} compact{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{% asset 'chartist/methodology.css' %}">
+{% endblock %}
 
 {% block band %}
   <ol class="breadcrumbs">
     <li><a href="{% url 'home' %}">{% translate "Overview" %}</a></li>
-    <li aria-current="page">{% translate "Methodology" %}</li>
+    <li aria-current="page">{% translate "How Kamerkaart works" %}</li>
   </ol>
-  <h1>{% translate "How to read Kamerkaart" %}</h1>
-  <p class="lead">{% translate "Kamerkaart describes recorded voting patterns. It does not measure a party's ideology, explain its motives, or recommend whom to vote for." %}</p>
+  <h1>{% translate "How Kamerkaart works" %}</h1>
+  <p class="lead">{% if nl %}Kamerkaart is alleen gebaseerd op stemgedrag. De assen staan niet vooraf voor links of rechts. Waarom partijen zo stemmen, kun je niet uit de kaart aflezen. Zie de kaart dus niet als stemadvies.{% else %}Kamerkaart is based solely on voting records. The axes are not predefined as left or right. The map cannot tell you why parties vote the way they do, so do not treat it as voting advice.{% endif %}</p>
 {% endblock %}
 
 {% block content %}
-  <div class="methodology">
+  <div class="explain">
+    <noscript><p>{% if nl %}De voorbeelden op deze pagina werken alleen met JavaScript.{% else %}The examples on this page need JavaScript.{% endif %}</p></noscript>
     <section class="card">
-      <div class="card-head"><h2>{% translate "Which votes are included?" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Welke stemmen tellen mee?{% else %}Which votes are included?{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% blocktranslate trimmed with start=period_start|date:"j F Y" %}The import includes motions started after {{ start }} that have a voting decision in the Tweede Kamer's open data. Bills and amendments are outside this dataset.{% endblocktranslate %}</p>
-        <p>{% translate "Each party has one recorded position per motion. For roll-call votes, the majority of participating members determines that position. An even split is stored separately from non-participation and counts as participation." %}</p>
-        <p>{% translate "The dates shown are voting-session dates where available. Monthly comparisons fall back to the record's modification date when the voting date is missing. Official publications remain the source for the motion's wording." %}</p>
+        <p>{% if nl %}Kamerkaart gebruikt moties die vanaf {{ period_start|date:"j F Y" }} zijn gestart en waarover volgens de open data van de Tweede Kamer een besluit is genomen. Wetsvoorstellen en amendementen tellen niet mee.{% else %}Kamerkaart uses motions started on or after {{ period_start|date:"j F Y" }} that have a voting decision in the open data of the Dutch House of Representatives. Bills and amendments are not included.{% endif %}</p>
+        <p>{% if nl %}Per motie heeft elke partij één stem. Meestal stemt een fractie als geheel. Bij een hoofdelijke stemming stemmen Kamerleden afzonderlijk. Dan telt wat de meerderheid van de deelnemende fractieleden stemde.{% else %}Each party has one vote per motion. Usually a party votes as a whole. In a roll-call vote, members vote individually. The party’s vote is then that of the majority of its participating members.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-members"></div>
+          <figcaption>{% if nl %}Zijn er evenveel stemmen voor als tegen, dan leggen we dat apart vast.{% else %}If there are as many votes for as against, we record that separately.{% endif %}</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>{% translate "Parties that continue under another name" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Hoe de kaart wordt berekend{% else %}How the map is calculated{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% translate "A successor inherits its predecessor's votes on motions for which it has no record of its own. Its own records take precedence. This preserves the voting history of a continuing party without inventing votes for a new split." %}</p>
-        <p>{% translate "The predecessor keeps its own history. A predecessor and its successor are not ranked against each other in the agreement matrix. Party pages explain the relationship, and comparisons identify inherited votes." %}</p>
+        <p>{% if nl %}Partijen stemmen over duizenden moties. Dat is te veel om in één keer te overzien. Daarom vatten we al die stemmen samen in een kaart. Hoe dat werkt, laten we zien met drie verzonnen partijen en een paar moties.{% else %}Parties vote on thousands of motions. That is too much to take in at once, so we summarise all those votes in a map. We show how this works with three made-up parties and a few motions.{% endif %}</p>
+        <h3>{% if nl %}Stap 1: van stemmen naar punten{% else %}Step 1: from votes to points{% endif %}</h3>
+        <p>{% if nl %}Een stem voor telt als 1, een stem tegen als −1. Geef elke motie een eigen as, dan wordt elke partij een punt. Achter de naam staan de coördinaten: de stemmen over motie 1, motie 2, enzovoort.{% else %}A vote for counts as 1, a vote against as −1. Give each motion its own axis, and each party becomes a point. The coordinates follow the name: the votes on motion 1, motion 2, and so on.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-votes"></div>
+        </figure>
+        <p>{% if nl %}Bij vier moties raak je het overzicht dus al kwijt. In het echt stemmen partijen over duizenden moties.{% else %}So with four motions you already lose the overview. In reality, parties vote on thousands of motions.{% endif %}</p>
+        <h3>{% if nl %}Stap 2: zoek de as die het meeste laat zien{% else %}Step 2: find the axis that shows the most{% endif %}</h3>
+        <p>{% if nl %}Daarom zoeken we nieuwe assen die zo veel mogelijk samenvatten. We laten dat zien met alleen motie 1 en 2. We zoeken één nieuwe as waarop de partijen zo ver mogelijk uit elkaar liggen. Elke partij krijgt de dichtstbijzijnde plek op die as. De stippellijnen laten zien waar dat is.{% else %}So we look for new axes that summarise as much as possible. We show this with motions 1 and 2 only. We look for one new axis along which the parties are spread out as far as possible. Each party gets the nearest place on that axis. The dashed lines show where that is.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-axis"></div>
+          <figcaption>{% if nl %}Het streepje in de balk is het hoogst haalbare met één as. Wat overblijft, gaat verloren in de samenvatting.{% else %}The mark in the bar is the most a single axis can show. The rest is lost in the summary.{% endif %}</figcaption>
+        </figure>
+        <h3>{% if nl %}Stap 3: elke motie krijgt een gewicht{% else %}Step 3: each motion gets a weight{% endif %}</h3>
+        <p>{% if nl %}Bij de beste as hoort per motie een gewicht: hoe zwaar die motie meetelt. We vermenigvuldigen elke stem met het gewicht en tellen de uitkomsten op. Dat is de plek van de partij op de as.{% else %}The best axis comes with a weight for each motion: how much that motion counts. We multiply each vote by its weight and add up the results. That is the party’s place on the axis.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-weights"></div>
+          <figcaption>{% if nl %}De stemmen over motie 1 en 2 zijn dezelfde als in stap 1 en 2: pas je ze hier aan, dan veranderen ze daar mee. De getallen zijn afgerond.{% else %}The votes on motions 1 and 2 are the same as in steps 1 and 2: change them here and they change there too. The numbers are rounded.{% endif %}</figcaption>
+        </figure>
+        <p>{% if nl %}Voor de echte kaart doen we hetzelfde met alle geschikte moties. We houden dan drie assen over. Deze methode heet hoofdcomponentenanalyse (PCA).{% else %}For the real map, we do the same with all suitable motions and keep three axes. This method is called principal component analysis (PCA).{% endif %}</p>
+        <details>
+          <summary>{% if nl %}Technische details{% else %}Technical details{% endif %}</summary>
+          <ul>
+            <li>{% if nl %}Een gelijke verdeling binnen een fractie telt als 0. Ontbrekende stemmen vullen we niet in.{% else %}An even split within a party counts as 0. Missing votes are not filled in.{% endif %}</li>
+            <li>{% if nl %}De assen zijn berekend met partijen die bij minstens {{ fit_coverage|floatformat:"0" }}% van alle moties voor, tegen of verdeeld stemden. Alleen moties waarbij dat voor al deze partijen geldt, tellen mee.{% else %}The axes are calculated using parties that voted for, against or evenly split on at least {{ fit_coverage|floatformat:"0" }}% of all motions. Only motions where this applies to all of these parties are used.{% endif %}</li>
+            <li>{% if nl %}Andere partijen krijgen daarna de best passende plek op basis van hun eigen stemmen. Daarvoor zijn minstens {{ minimum_projected_votes }} stemmen over de gebruikte moties nodig. Hoe minder stemmen, hoe onzekerder de plek.{% else %}Other parties are then given the best-fitting place based on their own votes. This takes at least {{ minimum_projected_votes }} votes on the motions used. The fewer votes, the less certain the place.{% endif %}</li>
+            <li>{% if nl %}Per motie trekken we eerst het gemiddelde van de stemmen af. In het voorbeeld laten we dat weg: het verschuift alle partijen evenveel, dus de afstanden blijven gelijk. We standaardiseren de variantie niet.{% else %}For each motion, we first subtract the average vote. The example leaves this out: it shifts all parties equally, so the distances stay the same. We do not standardise the variance.{% endif %}</li>
+            <li>{% if nl %}Het percentage bij een as is het aandeel in de variantie, gemeten bij de partijen waarmee de assen zijn berekend.{% else %}The percentage for an axis is its share of the variance, measured among the parties used to calculate the axes.{% endif %}</li>
+          </ul>
+        </details>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>{% translate "How the map is calculated" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Hoe je de kaart leest{% else %}How to read the map{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% translate "Principal component analysis (PCA) finds patterns across motions, with parties as the observations. A vote for is coded as 1, against as −1, and an even split as 0. Recorded non-participation and missing records stay missing." %}</p>
-        <p>{% translate "Parties with a recorded successor are represented by that successor in the PCA graphs, including inherited votes. Predecessors remain available on historical party pages and in agreement comparisons. There is no participation-percentage cutoff for entering PCA preparation." %}</p>
-        <p>{% translate "The participation percentage shown on party pages counts for, against and evenly split positions from the party's first recorded vote onward, including inherited history. It measures participation at party level, not individual members’ attendance." %}</p>
-        <p>{% blocktranslate trimmed with coverage=fit_coverage|floatformat:"0" %}The axes are fitted using eligible parties with a for, against or evenly split position on at least {{ coverage }}% of all motions. Only motions with such a position for every fitted party enter that fit. Motions are centred, without standardising their variance.{% endblocktranslate %}</p>
-        <p>{% blocktranslate trimmed with minimum=minimum_projected_votes %}Other eligible parties are projected onto those axes using only their for, against or evenly split positions. They need at least {{ minimum }} such positions on the fitted motions. Missing votes are not replaced by an average. A shorter voting history provides less evidence for a party's position.{% endblocktranslate %}</p>
+        <h3>{% if nl %}Afstand: dichtbij is vergelijkbaar{% else %}Distance: close means similar{% endif %}</h3>
+        <p>{% if nl %}Hoe dichter partijen bij elkaar staan, hoe meer hun stemgedrag op de getoonde assen op elkaar lijkt. De schaal is in elke richting gelijk.{% else %}The closer together parties are, the more similar their voting is on the axes shown. The scale is the same in every direction.{% endif %}</p>
+        <p>{% if nl %}De kaart blijft een samenvatting. In 2D ontbreekt de derde as, en ook in 3D zijn niet alle verschillen zichtbaar.{% else %}The map remains a summary. The 2D view leaves out the third axis, and even in 3D not all differences are visible.{% endif %}</p>
+        <h3>{% if nl %}Richting: links is niet ‘links’{% else %}Direction: left is not ‘left-wing’{% endif %}</h3>
+        <p>{% if nl %}Links, rechts, boven of onder heeft op de kaart geen politieke betekenis. Je kunt de kaart spiegelen zonder dat er iets verandert: de afstanden blijven gelijk. Wat een as betekent, zie je aan de partijen en moties aan de uiteinden.{% else %}Left, right, up or down on the map has no political meaning. You can mirror the map without changing anything: the distances stay the same. The parties and motions at either end show what an axis represents.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-mirror"></div>
+          <figcaption>{% if nl %}Partij D en E staan dicht bij elkaar en stemmen vergelijkbaar. Partij F stemt vaker anders.{% else %}Parties D and E are close together and vote similarly. Party F votes differently more often.{% endif %}</figcaption>
+        </figure>
+        <p>{% if nl %}Een groot gewicht betekent dat een motie veel bijdraagt aan een as. Het zegt niets over het maatschappelijke belang ervan.{% else %}A large weight means that a motion contributes a lot to an axis. It says nothing about its importance to society.{% endif %}</p>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>{% translate "What distance and percentages mean" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Hoe we partijen vergelijken{% else %}How we compare parties{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% translate "Parties close together have similar positions on the displayed voting patterns. The axes use the same scale. A 2D view omits the third axis; the 3D view still leaves out patterns beyond the first three axes." %}</p>
-        <p>{% translate "An axis's percentage is its share of variance in the fitted parties' voting data. It is not prediction accuracy, a confidence score, or the percentage of motions correctly classified. The combined percentage refers to the three axes together." %}</p>
-        <p>{% translate "Axis direction has no inherent political meaning. The motions and parties at each end explain the pattern. A motion's weight describes its contribution to an axis, not its importance as public policy." %}</p>
+        <p>{% if nl %}We tellen hoe vaak twee partijen hetzelfde stemden. Alleen moties waarover ze allebei voor of tegen stemden, tellen mee. Elke motie telt even zwaar en het aantal zetels speelt geen rol.{% else %}We count how often two parties voted the same way. Only motions where both voted for or against are counted. Every motion counts equally, and the number of seats plays no role.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-compare"></div>
+          <figcaption>{% if nl %}Elke kolom is een motie: ✓ is voor, ✕ is tegen en – is niet gestemd. Mist er een stem, dan telt de motie niet mee.{% else %}Each column is a motion: ✓ is for, ✕ is against and – is did not vote. If a vote is missing, the motion is not counted.{% endif %}</figcaption>
+        </figure>
+        <p>{% if nl %}Niet alle partijen zaten even lang in de Kamer. Kijk daarom ook naar het aantal moties en de periode achter een percentage. In maandgrafieken blijven maanden met minder dan 50 gezamenlijke moties leeg.{% else %}Not all parties were in the House for the same length of time, so also check the number of motions and the period behind a percentage. In monthly charts, months with fewer than 50 shared motions are left blank.{% endif %}</p>
+        <p>{% if nl %}Vaak hetzelfde stemmen betekent niet dat partijen samenwerken of het overal over eens zijn. In de motielijsten zie je om welke moties het gaat.{% else %}Often voting the same way does not mean that parties work together or agree on everything. The motion lists show which motions are involved.{% endif %}</p>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>{% translate "How agreement is calculated" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Opvolgers en afsplitsingen{% else %}Successor parties and split-offs{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% translate "Agreement is the share of motions on which both parties voted the same, among motions on which both voted for or against. Non-participation, even splits and missing records are excluded. Each motion has equal weight; party seats do not weight this percentage." %}</p>
-        <p>{% translate "Pairs can cover different periods when parties started or stopped at different times. Check the shared-motion count and voting dates when comparing percentages. Monthly charts leave months with fewer than 50 shared motions empty." %}</p>
-        <p>{% translate "Voting alike does not establish an alliance or agreement on every topic. The motion lists let you inspect the decisions behind an overall percentage." %}</p>
+        <p>{% if nl %}Gaat een partij verder onder een andere naam, dan tellen de eerdere stemmen mee voor de opvolger. Zo blijft de stemgeschiedenis compleet. Voor afsplitsingen geldt dit niet: bij hen tellen alleen de stemmen die ze zelf hebben uitgebracht.{% else %}When a party continues under a different name, its earlier votes count towards its successor. This keeps the voting history complete. This does not apply to split-offs: only the votes they cast themselves are counted.{% endif %}</p>
+        <figure>
+          <div class="widget" id="w-successor"></div>
+          <figcaption>{% if nl %}De aantallen zijn verzonnen.{% else %}The numbers are made up.{% endif %}</figcaption>
+        </figure>
+        <p>{% if nl %}Op de kaart staat alleen de opvolger. De voorganger houdt een eigen partijpagina met de eigen stemgeschiedenis. We vergelijken die twee niet met elkaar, omdat ze deels dezelfde stemmen delen.{% else %}Only the successor appears on the map. The predecessor keeps its own party page and voting history. We do not compare the two, because they share some of the same votes.{% endif %}</p>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>{% translate "Sources and updates" %}</h2></div>
+      <div class="card-head"><h2>{% if nl %}Bronnen en updates{% else %}Sources and updates{% endif %}</h2></div>
       <div class="card-body prose">
-        <p>{% translate "Voting records come from Tweede Kamer open data; motion texts come from officielebekendmakingen.nl. Motion pages link to the official publication." %}</p>
-        <p>{% translate "The scheduled pipeline imports the data and then runs the analysis after every successful import. The footer shows the latest successful sync, newest voting date and analysis time. During an update, live records and saved analysis can temporarily refer to different stages of that update." %}</p>
+        <p>{% if nl %}De stemmingen komen uit de open data van de Tweede Kamer, de teksten van moties van officielebekendmakingen.nl. Op elke motiepagina staat een link naar de officiële publicatie.{% else %}Voting records come from the open data of the Dutch House of Representatives, and motion texts from officielebekendmakingen.nl. Each motion page links to the official publication.{% endif %}</p>
+        <p>{% if nl %}Na elke geslaagde import berekenen we de kaart en de vergelijkingen opnieuw. Onderaan de pagina zie je hoe actueel de gegevens zijn.{% else %}After every successful import, we recalculate the map and the comparisons. The bottom of the page shows how recent the data is.{% endif %}</p>
       </div>
     </section>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% asset 'chartist/methodology.js' %}"></script>
 {% endblock %}

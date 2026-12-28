@@ -100,7 +100,8 @@ settings come from environment variables: `SECRET_KEY` and `DATABASE_URL`
    It reads `.do/deploy.template.yaml`. Fill in the secrets and check the price
    before creating the app.
 2. Add the nightly job: paste `.do/nightly-job.yaml` into the app spec
-   (Settings > App Spec > Edit).
+   (Settings > App Spec > Edit). The site is empty until this job has run;
+   the file explains how to run it right away.
 
 The container updates the database tables when it starts. PostgreSQL enforces
 the `max_length` of a field and SQLite does not, so run the tests against

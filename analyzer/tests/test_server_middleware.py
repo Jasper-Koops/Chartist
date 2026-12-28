@@ -1,19 +1,9 @@
 import base64
+import tempfile
+from pathlib import Path
 
 from django.conf import settings
 from django.test import TestCase, override_settings
-
-SERVER_MIDDLEWARE = [
-    "Chartist.middleware.HealthCheckMiddleware",
-    "django.middleware.security.SecurityMiddleware",
-    "Chartist.middleware.SitePasswordMiddleware",
-    *[
-        name
-        for name in settings.MIDDLEWARE
-        if name.startswith("django.")
-        and name != "django.middleware.security.SecurityMiddleware"
-    ],
-]
 
 
 def basic_auth(password: str) -> str:
@@ -21,7 +11,7 @@ def basic_auth(password: str) -> str:
 
 
 @override_settings(
-    MIDDLEWARE=SERVER_MIDDLEWARE,
+    MIDDLEWARE=settings.SERVER_MIDDLEWARE,
     SITE_PASSWORD="geheim",
     ALLOWED_HOSTS=["testserver"],
 )
@@ -52,3 +42,15 @@ class ServerMiddlewareTest(TestCase):
     def test_health_check_skips_host_https_and_password(self) -> None:
         response = self.client.get("/healthz", headers={"host": "10.0.0.1"})
         self.assertEqual(response.status_code, 200)
+
+    def test_password_covers_static_files(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "page.js").write_text("text")
+            with override_settings(STATIC_ROOT=root):
+                url = "/static/page.js"
+                self.assertEqual(self.client.get(url).status_code, 401)
+                response = self.client.get(
+                    url, headers={"authorization": basic_auth("geheim")}
+                )
+                self.assertEqual(response.status_code, 200)
+                response.close()

@@ -84,15 +84,18 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+SERVER_MIDDLEWARE = [
+    "Chartist.middleware.HealthCheckMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise, so the password covers the static files too.
+    "Chartist.middleware.SitePasswordMiddleware",
+    # Serves the static files; there is no separate web server.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    *MIDDLEWARE[1:],
+]
+
 if not local_secrets:
-    MIDDLEWARE = [
-        "Chartist.middleware.HealthCheckMiddleware",
-        "django.middleware.security.SecurityMiddleware",
-        # Serves the static files; there is no separate web server.
-        "whitenoise.middleware.WhiteNoiseMiddleware",
-        "Chartist.middleware.SitePasswordMiddleware",
-        *MIDDLEWARE[1:],
-    ]
+    MIDDLEWARE = SERVER_MIDDLEWARE
     # HTTPS ends at DigitalOcean's proxy, which passes on the original scheme.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True

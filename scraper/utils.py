@@ -1,6 +1,7 @@
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from typing import Any, cast
@@ -840,7 +841,10 @@ class ParliamentApi:
             text_todo: Items paired with their document identifier and version.
             result (VoteImportResult): Result object to update with counts.
         """
-        with ThreadPoolExecutor(max_workers=MAX_TEXT_WORKERS) as executor:
+        with (
+            ThreadPoolExecutor(max_workers=MAX_TEXT_WORKERS) as executor,
+            cancel_queue_on_error(executor),
+        ):
             futures = {
                 executor.submit(self._fetch_motion_text, externe_id): (
                     item,
@@ -867,6 +871,19 @@ class ParliamentApi:
                     item.save(update_fields=["text", "text_source"])
                     result.texts_fetched += 1
                 self._report("Fetching motion texts", i, len(text_todo))
+
+
+@contextmanager
+def cancel_queue_on_error(executor: ThreadPoolExecutor) -> Iterator[None]:
+    """
+    Drop the queued tasks when the block fails or is stopped. The executor
+    would otherwise finish all of them first.
+    """
+    try:
+        yield
+    except BaseException:
+        executor.shutdown(wait=False, cancel_futures=True)
+        raise
 
 
 def run_import(
@@ -902,7 +919,9 @@ def run_import(
         api.import_successions()
         say("Importing vote data")
         result = api.import_votes(refetch_texts=refetch_texts)
-    except Exception as e:
+    # Also when the process is stopped (Ctrl+C, or the time limit of the
+    # nightly job): else the run would stay marked as running.
+    except BaseException as e:
         run.status = ImportRunStatus.FAILED
         run.error = f"{type(e).__name__}: {e}"
         run.finished_at = timezone.now()

@@ -1,0 +1,17 @@
+# The nightly import and analysis. Paste this into the app spec (Settings >
+# App Spec > Edit) after the app is created; the deploy template cannot
+# contain jobs. Billed only while it runs, and stopped after 30 minutes.
+# Keep the time equal to NIGHTLY_UPDATE_CRON in Chartist/settings.py.
+jobs:
+  - name: nightly-update
+    kind: SCHEDULED
+    schedule:
+      cron: 15 0 * * *
+      time_zone: Europe/Amsterdam
+    git:
+      repo_clone_url: https://github.com/Jasper-Koops/Chartist.git
+      branch: main
+    dockerfile_path: Dockerfile
+    run_command: timeout 30m python manage.py nightly_update
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb

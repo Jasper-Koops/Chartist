@@ -13,7 +13,7 @@ class Party(models.Model):
 
     api_id = models.CharField(max_length=50, unique=True)
     name = models.CharField(max_length=100, unique=True)
-    abbreviation = models.CharField(max_length=10, unique=True)
+    abbreviation = models.CharField(max_length=50, unique=True)
     participation_rate = models.FloatField(
         help_text=_(
             "Participation rate in parliamentary votes as a percentage."

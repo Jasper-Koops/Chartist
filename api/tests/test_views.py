@@ -78,7 +78,11 @@ class TestPartyViewSet(APITestCase):
         data: list[dict[str, Any]] = response.data.get("results", response.data)
         self.assertEqual(response.status_code, 200)
         abbreviations = [party["abbreviation"] for party in data]
-        self.assertEqual(abbreviations, sorted(abbreviations))
+        # The database decides how upper and lower case sort.
+        expected = Party.objects.order_by("abbreviation").values_list(
+            "abbreviation", flat=True
+        )
+        self.assertEqual(abbreviations, list(expected))
 
     def test_reverse_ordering_by_abbreviation(self) -> None:
         url = reverse("party-list")
@@ -86,7 +90,11 @@ class TestPartyViewSet(APITestCase):
         data: list[dict[str, Any]] = response.data.get("results", response.data)
         self.assertEqual(response.status_code, 200)
         abbreviations = [party["abbreviation"] for party in data]
-        self.assertEqual(abbreviations, sorted(abbreviations, reverse=True))
+        # The database decides how upper and lower case sort.
+        expected = Party.objects.order_by("-abbreviation").values_list(
+            "abbreviation", flat=True
+        )
+        self.assertEqual(abbreviations, list(expected))
 
 
 class TestPartyVoteViewSet(APITestCase):

@@ -1,0 +1,42 @@
+# What DigitalOcean App Platform creates: one small web container and one
+# development database. Nothing here scales by itself.
+#
+# https://cloud.digitalocean.com/apps/new?repo=https://github.com/Jasper-Koops/Chartist/tree/main
+#
+# The nightly job is added afterwards; see "Deployment" in the README.
+spec:
+  name: kamerkaart
+  region: ams
+  envs:
+    - key: SECRET_KEY
+      scope: RUN_TIME
+      type: SECRET
+    - key: SITE_PASSWORD
+      scope: RUN_TIME
+      type: SECRET
+    - key: SENTRY_DSN
+      scope: RUN_TIME
+      type: SECRET
+    - key: ALLOWED_HOSTS
+      scope: RUN_TIME
+      value: ${APP_DOMAIN}
+    - key: DATABASE_URL
+      scope: RUN_TIME
+      value: ${db.DATABASE_URL}
+  services:
+    - name: web
+      git:
+        repo_clone_url: https://github.com/Jasper-Koops/Chartist.git
+        branch: main
+      dockerfile_path: Dockerfile
+      http_port: 8080
+      instance_count: 1
+      instance_size_slug: apps-s-1vcpu-0.5gb
+      health_check:
+        http_path: /healthz
+        initial_delay_seconds: 20
+  databases:
+    - name: db
+      engine: PG
+      version: "16"
+      production: false

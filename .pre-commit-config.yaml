@@ -57,3 +57,4 @@ repos:
         - django_celery_beat
         - django-debug-toolbar
         - sentry-sdk
+        - dj-database-url

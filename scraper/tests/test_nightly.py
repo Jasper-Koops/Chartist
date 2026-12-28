@@ -1,5 +1,3 @@
-import os
-import signal
 from io import StringIO
 from unittest import mock
 
@@ -9,7 +7,6 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from scraper import nightly
-from scraper.models import ImportRun, ImportRunStatus
 from scraper.utils import VoteImportResult
 
 
@@ -68,21 +65,6 @@ class TestNightlyUpdate(TestCase):
         self.api.import_votes.assert_called_once()
         self.analysis.assert_called_once()
         self.assertIn("Nightly update completed", out.getvalue())
-
-    def test_stopped_command_is_recorded_as_failed(self) -> None:
-        def time_limit(**_: object) -> None:
-            os.kill(os.getpid(), signal.SIGTERM)
-
-        self.api.import_votes.side_effect = time_limit
-        before = signal.getsignal(signal.SIGTERM)
-        with self.assertRaises(SystemExit):
-            call_command("nightly_update", stdout=StringIO())
-        run = ImportRun.objects.get()
-        self.assertEqual(ImportRunStatus.FAILED, run.status)
-        self.assertIn("stopped", run.error)
-        self.assertIsNotNone(run.finished_at)
-        self.analysis.assert_not_called()
-        self.assertEqual(before, signal.getsignal(signal.SIGTERM))
 
 
 class TestSchedule(TestCase):

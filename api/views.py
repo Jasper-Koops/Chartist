@@ -500,12 +500,9 @@ class StatusView(APIView):
                 "last_synced_at": (
                     last_success.finished_at if last_success else None
                 ),
-                # Only set when the most recent sync failed.
+                # Only set when the most recent sync failed or was cut off.
                 "last_sync_failed_at": (
-                    latest_run.finished_at
-                    if latest_run
-                    and latest_run.status == ImportRunStatus.FAILED
-                    else None
+                    latest_run.failed_at if latest_run else None
                 ),
                 "earliest_vote_date": voted["earliest"],
                 "latest_vote_date": voted["latest"],

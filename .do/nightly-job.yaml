@@ -18,6 +18,6 @@ jobs:
       repo_clone_url: https://github.com/Jasper-Koops/Chartist.git
       branch: main
     dockerfile_path: Dockerfile
-    run_command: timeout --kill-after=2m 30m python manage.py nightly_update
+    run_command: timeout 30m python manage.py nightly_update
     instance_count: 1
     instance_size_slug: apps-s-1vcpu-0.5gb

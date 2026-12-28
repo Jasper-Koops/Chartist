@@ -118,7 +118,7 @@ Visitor details (IP addresses, cookies, request bodies) are kept out.
 
 The nightly update reports to Sentry as the cron monitor
 `chartist-nightly-update`. Sentry creates the monitor on the first run and
-raises an alert when a run fails, takes over an hour, or does not start
+raises an alert when a run fails, takes over 35 minutes, or does not start
 within 30 minutes of its scheduled time.
 
 ## Party successions and aliases

@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from django.db import models
 from django.utils import timezone
 from django.core.exceptions import ValidationError
@@ -212,6 +214,11 @@ class ImportRunStatus(models.TextChoices):
     FAILED = "Failed", "Failed"
 
 
+# A run still marked as running after this long was cut off (the nightly job is
+# stopped after 30 minutes, see .do/nightly-job.yaml) and counts as failed.
+IMPORT_RUN_STALE_AFTER = timedelta(hours=1)
+
+
 class ImportRun(models.Model):
     """
     One sync with the Parliament API: when it ran, how it ended and what it
@@ -243,3 +250,18 @@ class ImportRun(models.Model):
 
     def __str__(self) -> str:
         return f"Import {self.started_at:%Y-%m-%d %H:%M} ({self.status})"
+
+    @property
+    def failed_at(self) -> datetime | None:
+        """
+        When the run failed, or None if it did not. A run that was cut off
+        has no end time, so its start time is used.
+        """
+        if self.status == ImportRunStatus.FAILED:
+            return self.finished_at
+        if (
+            self.status == ImportRunStatus.RUNNING
+            and timezone.now() - self.started_at > IMPORT_RUN_STALE_AFTER
+        ):
+            return self.started_at
+        return None

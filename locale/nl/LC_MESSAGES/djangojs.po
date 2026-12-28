@@ -130,45 +130,33 @@ msgstr "Gewicht"
 msgid "No motions."
 msgstr "Geen moties."
 
-#: analyzer/static/chartist/component_detail.js:74
-msgid "{high} motions share the strongest weight at the high end, and {low} at the low end: they have the same voting pattern, so the newest are shown."
-msgstr "{high} moties delen het sterkste gewicht aan de hoge kant, en {low} aan de lage kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
-
-#: analyzer/static/chartist/component_detail.js:78
-msgid "{count} motions share the strongest weight at the high end: they have the same voting pattern, so the newest are shown."
-msgstr "{count} moties delen het sterkste gewicht aan de hoge kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
-
-#: analyzer/static/chartist/component_detail.js:82
-msgid "{count} motions share the strongest weight at the low end: they have the same voting pattern, so the newest are shown."
-msgstr "{count} moties delen het sterkste gewicht aan de lage kant: ze hebben hetzelfde stempatroon, dus de nieuwste worden getoond."
-
-#: analyzer/static/chartist/component_detail.js:85
-msgid "The {limit} motions that follow this pattern most strongly on each side; newest first among equals."
-msgstr "De {limit} moties die dit patroon aan elke kant het sterkst volgen; bij gelijke stand de nieuwste eerst."
-
-#: analyzer/static/chartist/component_detail.js:93
+#: analyzer/static/chartist/component_detail.js:73
 #: analyzer/static/chartist/home/overview.js:12
 msgid "No analysis yet. Run the analysis first."
 msgstr "Nog geen analyse. Voer eerst de analyse uit."
 
-#: analyzer/static/chartist/component_detail.js:100
+#: analyzer/static/chartist/component_detail.js:80
 msgid "The newest analysis has no PC{number}."
 msgstr "De nieuwste analyse heeft geen PC{number}."
 
-#: analyzer/static/chartist/component_detail.js:105
-msgid "PC{number} captures {share} of all differences in how parties vote. Parties at one end vote for the motions below, parties at the other end against them."
-msgstr "PC{number} vat {share} van alle verschillen in hoe partijen stemmen. Partijen aan de ene kant stemmen voor de moties hieronder, partijen aan de andere kant ertegen."
+#: analyzer/static/chartist/component_detail.js:85
+msgid "PC{number} captures {share} of the differences in voting behaviour. Below are the motions that divide the two ends most clearly."
+msgstr "PC{number} omvat {share} van de verschillen in stemgedrag. Hieronder staan de moties die de twee kanten het duidelijkst scheiden."
 
-#: analyzer/static/chartist/component_detail.js:107
+#: analyzer/static/chartist/component_detail.js:87
 msgid "Score per party in the analysis of {when}. Parties close together vote alike on these motions."
 msgstr "Score per partij in de analyse van {when}. Partijen dicht bij elkaar stemmen gelijk op deze moties."
 
-#: analyzer/static/chartist/component_detail.js:117
-#: analyzer/static/chartist/component_detail.js:119
+#: analyzer/static/chartist/component_detail.js:97
+#: analyzer/static/chartist/component_detail.js:99
 msgid "Mostly supported by {for}; opposed by {against}."
 msgstr "Vooral gesteund door {for}; tegengestemd door {against}."
 
-#: analyzer/static/chartist/component_detail.js:124
+#: analyzer/static/chartist/component_detail.js:103
+msgid "The {limit} motions on each side that divide the parties most clearly. Ties are sorted newest first."
+msgstr "Per kant de {limit} moties die de partijen het duidelijkst scheiden. Bij gelijke stand staan de nieuwste bovenaan."
+
+#: analyzer/static/chartist/component_detail.js:105
 msgid "Could not load the axis: {error}"
 msgstr "As laden mislukt: {error}"
 
@@ -179,11 +167,7 @@ msgstr "Samen verklaren de assen {share} van de verschillen."
 
 #: analyzer/static/chartist/home/map.js:62
 msgid "Could not load the 3D chart library."
-msgstr "De 3D-grafiekbibliotheek kon niet laden."
-
-#: analyzer/static/chartist/home/map.js:214
-msgid "Open fullscreen to explore the map."
-msgstr "Open volledig scherm om de kaart te verkennen."
+msgstr "De 3D grafiek kon niet geladen worden."
 
 #: analyzer/static/chartist/home/map.js:215
 msgid "Click a party to open it."
@@ -191,7 +175,7 @@ msgstr "Klik op een partij om die te openen."
 
 #: analyzer/static/chartist/home/map.js:215
 msgid "Drag to turn the map, click a party to open it."
-msgstr "Sleep om de kaart te draaien, klik op een partij om die te openen."
+msgstr "Sleep om te draaien, klik om een partij te openen."
 
 #: analyzer/static/chartist/home/map.js:554
 msgid "of the differences →"
@@ -240,8 +224,8 @@ msgid "Back to the page (Esc)"
 msgstr "Terug naar de pagina (Esc)"
 
 #: analyzer/static/chartist/home/map.js:731
-msgid "Show the map on its own, filling the window"
-msgstr "Toon alleen de kaart, over het hele venster"
+msgid "Full screen"
+msgstr "Volledig scherm"
 
 #: analyzer/static/chartist/home/map.js:750
 msgid "Exit fullscreen"
@@ -251,6 +235,7 @@ msgstr "Volledig scherm sluiten"
 msgid "Explore"
 msgstr "Verken"
 
+#: analyzer/static/chartist/home/map.js:214
 #: analyzer/static/chartist/home/map.js:750
 msgid "Fullscreen"
 msgstr "Volledig scherm"
@@ -380,8 +365,8 @@ msgstr[0] "{count} motie"
 msgstr[1] "{count} moties"
 
 #: analyzer/static/chartist/motion_list.js:71
-msgid "No motions match. Try fewer or other words."
-msgstr "Geen moties gevonden. Probeer minder of andere woorden."
+msgid "No motions found. Try a different search term."
+msgstr "Geen moties gevonden. Probeer een andere zoekterm."
 
 #: analyzer/static/chartist/motion_list.js:75
 #: analyzer/static/chartist/pair_detail.js:175

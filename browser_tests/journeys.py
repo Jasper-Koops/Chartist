@@ -162,9 +162,11 @@ class BrowserJourneys(StaticLiveServerTestCase):
                     self.page.evaluate("document.documentElement.scrollWidth"),
                     width,
                 )
-                nav.get_by_role("link", name="Methodology", exact=True).click()
+                nav.get_by_role(
+                    "link", name="How Kamerkaart works", exact=True
+                ).click()
                 expect(self.page.get_by_role("heading", level=1)).to_have_text(
-                    "How to read Kamerkaart"
+                    "How Kamerkaart works"
                 )
                 self.assertEqual(
                     1, self.page.locator('a[href="/methodology/"]').count()

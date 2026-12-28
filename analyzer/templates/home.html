@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% load static assets i18n %}
 
-{% block title %}{% translate "How the Tweede Kamer votes" %}{% endblock %}
+{# The Dutch title is just the site name: do not repeat it. #}
+{% block full_title %}{% translate "How the Tweede Kamer votes" as page_title %}{{ page_title }}{% if page_title != "Kamerkaart" %} · Kamerkaart{% endif %}{% endblock %}
 {% block nav %}overview{% endblock %}
 {% block body_class %}immersive{% endblock %}
 
@@ -37,9 +38,9 @@
       <div class="map-info" id="map-info">
         <div class="map-text">
           <div class="hero-copy">
-            <p class="eyebrow">{% translate "Tweede Kamer · voting analysis" %}</p>
-            <h1>{% translate "Who votes with whom in Dutch parliament" %}</h1>
-            <p class="lead">{% translate "Close together means voting alike." %} <span class="more" id="hero-hint">{% translate "Drag to turn the map, click a party to open it." %}</span></p>
+            <p class="eyebrow">{% translate "Kamerkaart – voting analysis" %}</p>
+            <h1>{% translate "Voting patterns in the Dutch House of Representatives" %}</h1>
+            <p class="lead">{% translate "The closer together they are, the more often they vote alike." %} <span class="more" id="hero-hint">{% translate "Drag to turn the map, click a party to open it." %}</span></p>
             <div class="hero-legend" hidden>
               <span class="legend-lo"></span><span class="bar" aria-hidden="true"></span><span class="legend-hi"></span>
               <span>· {% translate "colour shows the main divide" %}</span>
@@ -86,7 +87,7 @@
             </div>
           </div>
           <div class="row actions">
-            <button class="pill" type="button" id="fullscreen" aria-pressed="false" title="{% translate 'Show the map on its own, filling the window' %}">
+            <button class="pill" type="button" id="fullscreen" aria-pressed="false" title="{% translate 'Full screen' %}">
               <svg class="when-off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>
               <svg class="when-on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4"/></svg>
               <span>{% translate "Fullscreen" %}</span>
@@ -129,7 +130,7 @@
       <div>
         <p class="chapter-num">02</p>
         <h2>{% translate "What the map's axes mean" %}</h2>
-        <p class="lead">{% translate "Each axis is one pattern in how parties vote, found by principal component analysis. Its share says how much of all differences between parties it captures. The map uses the same scale in every direction, so distances compare fairly." %}</p>
+        <p class="lead">{% translate "Each axis represents a pattern in how parties vote, identified using principal component analysis. The percentage shows how much of the total variation between parties the axis explains. All axes use the same scale, so distances can be compared in any direction." %}</p>
       </div>
       <div class="switch" role="group" aria-label="{% translate 'Show the parties as' %}" id="axes-mode">
         <span class="switch-label">{% translate "Show" %}</span>
@@ -138,7 +139,7 @@
       </div>
     </div>
     <div class="axes" id="axes"><p class="hint">{% translate "Loading..." %}</p></div>
-    <p class="chapter-foot">{% translate "Parties that started later in the period are placed using only the motions they voted on." %}</p>
+    <p class="chapter-foot">{% translate "For parties that entered the House later, only the motions they voted on count." %}</p>
   </section>
 
   <section class="chapter" id="agreement">
@@ -146,7 +147,7 @@
       <div>
         <p class="chapter-num">03</p>
         <h2>{% translate "How often they vote alike" %}</h2>
-        <p class="lead">{% translate "The share of motions on which two parties voted the same, out of those they both voted on. Parties that vote alike are grouped, so blocs show as dark squares along the diagonal." %}</p>
+        <p class="lead">{% translate "Each cell shows how often two parties voted the same way. Only motions they both voted on are counted. Click a cell to compare the two parties in detail." %}</p>
       </div>
       <div class="tools">
         <span class="focus-chip" id="matrix-focus" hidden>
@@ -168,8 +169,8 @@
     <div class="chapter-head">
       <div>
         <p class="chapter-num">04</p>
-        <h2>{% translate "Every party, its closest and furthest" %}</h2>
-        <p class="lead">{% translate "The party each one votes with most often, and the one it votes with least." %}</p>
+        <h2>{% translate "Most and least similar party" %}</h2>
+        <p class="lead">{% translate "The party each party votes with most often, and the one it votes with least often." %}</p>
       </div>
       <div class="switch" role="group" aria-label="{% translate 'Order the parties' %}" id="party-sort">
         <span class="switch-label">{% translate "Order" %}</span>

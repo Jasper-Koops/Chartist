@@ -186,7 +186,6 @@ class TestComponentBreakdown(APITestCase):
         )
         self.assertAlmostEqual(max(all_loadings), positive[0])
         self.assertAlmostEqual(min(all_loadings), negative[0])
-        self.assertGreaterEqual(data["tied_at_strongest_positive"], 1)
 
     def test_invalid_limit(self) -> None:
         url = reverse("pcacomponent-breakdown", args=[self.component.id])

@@ -400,7 +400,7 @@ class TestLanguage(TestCase):
     def test_dutch_by_default(self) -> None:
         response = self.client.get("/")
         self.assertContains(response, '<html lang="nl">')
-        self.assertContains(response, "Wie stemt met wie in de Tweede Kamer")
+        self.assertContains(response, "Stemgedrag in de Tweede Kamer")
 
     def test_follows_the_browser(self) -> None:
         response = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9")
@@ -421,7 +421,9 @@ class TestLanguage(TestCase):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.client.get("/")
         self.assertContains(response, '<html lang="en">')
-        self.assertContains(response, "Who votes with whom in Dutch parliament")
+        self.assertContains(
+            response, "Voting patterns in the Dutch House of Representatives"
+        )
 
     def test_unknown_language_falls_back_to_dutch(self) -> None:
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"

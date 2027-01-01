@@ -936,3 +936,17 @@ msgstr "Hoe werkt het?"
 #: analyzer/templates/home.html
 msgid "Tap a cell to see how often two parties vote alike."
 msgstr "Tik op een vakje om te zien hoe vaak twee partijen hetzelfde stemmen."
+
+#: api/errors.py
+msgid "Too many requests."
+msgstr "Te veel verzoeken."
+
+#: api/errors.py
+#, python-brace-format
+msgid "Try again in {wait} second."
+msgstr "Probeer het over {wait} seconde opnieuw."
+
+#: api/errors.py
+#, python-brace-format
+msgid "Try again in {wait} seconds."
+msgstr "Probeer het over {wait} seconden opnieuw."

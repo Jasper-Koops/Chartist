@@ -1,5 +1,5 @@
 import { toPoints, mainAxisColor, displayedVariance } from "./data.js";
-import { forwardToScene, projector, sceneGeometry } from "./plotly-scene.js";
+import { forwardToScene, moveCamera, projector, sceneGeometry } from "./plotly-scene.js";
 import { registerMapExport } from "./export.js";
 
 export function createMap(state, renderAxes) {
@@ -91,7 +91,7 @@ export function createMap(state, renderAxes) {
     const byX = [...usable].sort((a, b) => a.x - b.x);
     document.querySelectorAll(".legend-lo").forEach((node) => { node.textContent = byX[0].label; });
     document.querySelectorAll(".legend-hi").forEach((node) => { node.textContent = byX.at(-1).label; });
-    document.querySelectorAll(".hero-legend").forEach((node) => { node.hidden = false; });
+    showLegend();
     // Fixed ranges and sides in proportion to them: one scale in every
     // direction. Flattening shrinks the box's depth, not the data.
     const ranges = [usable.map((p) => p.x), usable.map((p) => p.y), usable.map((p) => p.z)].map(paddedRange);
@@ -223,9 +223,7 @@ export function createMap(state, renderAxes) {
       if (last === null) last = now;
       if (now - last >= 33 && visible && !document.hidden && !landscape.fullscreenBusy) {
         angle += SPEED * Math.min(now - last, 100);
-        Plotly.relayout(target, {
-          "scene.camera.eye": { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: eye.z },
-        });
+        moveCamera(target, { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: eye.z });
         last = now;
       }
       requestAnimationFrame(frame);
@@ -250,12 +248,12 @@ export function createMap(state, renderAxes) {
       const [a, b] = [...fingers.values()];
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
-    function moveCamera(change) {
+    function turnBy(change) {
       const queued = eye !== null;
       eye = change(eye || toSpherical(target.layout.scene.camera.eye));
       if (queued) return;
       requestAnimationFrame(() => {
-        if (inDepth()) Plotly.relayout(target, { "scene.camera.eye": fromSpherical(eye) });
+        if (inDepth()) moveCamera(target, fromSpherical(eye));
         eye = null;
       });
     }
@@ -286,7 +284,7 @@ export function createMap(state, renderAxes) {
         if (!dragging) beginDrag();
         const fit = toSpherical(START_EYE(target)).r;
         const factor = before / spread();
-        moveCamera((at) => ({ ...at, r: Math.min(Math.max(at.r * factor, fit * 0.35), fit * 1.3) }));
+        turnBy((at) => ({ ...at, r: Math.min(Math.max(at.r * factor, fit * 0.35), fit * 1.3) }));
         return;
       }
       if (!dragging) {
@@ -299,7 +297,7 @@ export function createMap(state, renderAxes) {
       fingers.set(event.pointerId, now);
       // Half a turn for a swipe across the whole screen.
       const perPixel = Math.PI / target.clientWidth;
-      moveCamera((at) => ({
+      turnBy((at) => ({
         ...at,
         az: at.az - (now.x - last.x) * perPixel,
         el: Math.min(Math.max(at.el + (now.y - last.y) * perPixel, 0.05), 1.45),
@@ -762,6 +760,14 @@ export function createMap(state, renderAxes) {
     ? { mode: "markers+text", hoverinfo: "all" }
     : { mode: "none", hoverinfo: "skip" };
 
+  // The legend explains the points' colours, which the logos do not use.
+  function showLegend() {
+    document.querySelectorAll(".hero-legend").forEach((node) => {
+      node.hidden = false;
+      node.classList.toggle("is-unused", landscape.marks !== "dots");
+    });
+  }
+
   // Logos (the layer above, the default) or dots (Plotly's points and names).
   function setMarks(mode) {
     landscape.marks = mode;
@@ -772,6 +778,7 @@ export function createMap(state, renderAxes) {
     hideTip();
     overlaySignature = "";
     if (landscape.has3d && window.Plotly) {
+      showLegend();
       Plotly.restyle(document.getElementById("plot-3d"), traceStyle(mode));
       landscape.showDetails?.();
     }
@@ -899,10 +906,12 @@ export function createMap(state, renderAxes) {
     stopRotating: null,
   };
   if (returning.marks === "dots") setMarks("dots");  // before the map is drawn
-  // Plotly loads with `defer`, which runs before DOMContentLoaded.
+  // Plotly is large and runs after this script, so the rest of the page does
+  // not wait for it. Also resolves when it fails to load (see renderPca3d).
   const plotlyLoaded = new Promise((resolve) => {
-    if (document.readyState !== "loading") resolve();
-    else document.addEventListener("DOMContentLoaded", resolve, { once: true });
+    if (window.Plotly) resolve();
+    const script = document.getElementById("plotly-script");
+    for (const type of ["load", "error"]) script.addEventListener(type, resolve, { once: true });
   });
   document.getElementById("plot-3d").replaceChildren(el("div", { className: "placeholder" }, t("Loading the map…")));
 

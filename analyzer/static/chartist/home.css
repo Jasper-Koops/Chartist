@@ -149,6 +149,8 @@
   font-size: 13px;
   color: var(--ink-3);
 }
+/* Keeps its room, so the controls below it stay in place. */
+.hero-legend.is-unused { visibility: hidden; }
 .hero-legend .bar {
   width: 140px;
   height: 6px;

@@ -3,6 +3,14 @@ export const sceneContainer = (target) => target._fullLayout?.scene?._scene?.con
 // Pass a mouse event from the layer above on to the scene below.
 export const forwardToScene = (target, event) =>
   sceneContainer(target)?.querySelector("canvas")?.dispatchEvent(new event.constructor(event.type, event));
+// Turn the camera. Does for the camera what Plotly.relayout does, without its
+// check of the whole layout first: too much work for every frame.
+export function moveCamera(target, eye) {
+  const full = target._fullLayout?.scene;
+  if (!full?._scene) return;
+  for (const layout of [target.layout.scene, full]) layout.camera = { ...layout.camera, eye: { ...eye } };
+  full._scene.setViewport(full);
+}
 export function sceneGeometry(target) {
   const scene = target._fullLayout?.scene?._scene;
   const camera = scene?.glplot?.cameraParams;

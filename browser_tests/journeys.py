@@ -269,8 +269,12 @@ class BrowserJourneys(StaticLiveServerTestCase):
         first_logo = self.page.locator("#map-logos .map-logo").first
         expect(logos).to_have_attribute("aria-pressed", "true")
         expect(first_logo).to_be_visible()
+        legend = self.page.locator(".map-caption .hero-legend")
+        unused = re.compile("is-unused")  # the logos have no such colours
+        expect(legend).to_have_class(unused)
         controls.get_by_role("button", name="Dots", exact=True).click()
         expect(first_logo).to_be_hidden()
+        expect(legend).not_to_have_class(unused)
         self.page.reload()  # the choice is kept for the visit
         expect(logos).to_have_attribute("aria-pressed", "false")
         expect(first_logo).to_be_hidden()
@@ -298,6 +302,14 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(self.page.get_by_role("heading", level=1)).to_contain_text(
             "Party 0"
         )
+
+    def test_page_works_without_the_chart_library(self) -> None:
+        self.page.route("**/plotly-gl3d-*", lambda route: route.abort())
+        self.page.goto(f"{self.live_server_url}/")
+        expect(self.page.locator("#plot-3d")).to_contain_text(
+            "Could not load the 3D chart library."
+        )
+        expect(self.page.locator("#party-grid .entry")).to_have_count(4)
 
     def test_mouse_drags_and_zooms_the_map_from_a_logo(self) -> None:
         self.page.emulate_media(reduced_motion="reduce")

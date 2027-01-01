@@ -1,4 +1,5 @@
 from rest_framework import routers
+from api.caching import CachedAPIView
 from api.views import (
     PartyViewSet,
     PartyVoteViewSet,
@@ -13,7 +14,16 @@ from api.views import (
 )
 from django.urls import path, include
 
-router = routers.DefaultRouter()
+
+class RootView(CachedAPIView, routers.APIRootView):
+    """The list of API addresses, with the same limits as the rest."""
+
+
+class Router(routers.DefaultRouter):
+    APIRootView = RootView
+
+
+router = Router()
 router.register("parties", PartyViewSet)
 router.register("votes", PartyVoteViewSet)
 router.register("items", ParliamentaryItemViewSet)

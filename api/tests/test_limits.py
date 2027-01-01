@@ -106,6 +106,12 @@ class RateLimitTest(LimitsTestCase):
                 self.assertEqual(response.status_code, 429)
                 self.assertRegex(response.json()["detail"], expected)
 
+    def test_api_root_has_our_message_too(self) -> None:
+        for _ in range(3):
+            response = self.client.get("/api/v1/")
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Te veel verzoeken.", response.json()["detail"])
+
     def test_forwarded_for_does_not_reset_the_limit(self) -> None:
         codes = [
             self.status("192.0.2.1", **{"x-forwarded-for": f"198.51.100.{n}"})

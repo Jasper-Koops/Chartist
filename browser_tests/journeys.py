@@ -389,3 +389,17 @@ class BrowserJourneys(StaticLiveServerTestCase):
         )
         self.page.goto(f"{self.live_server_url}/motions/")
         expect(self.page.get_by_text(message)).to_be_visible()
+
+    def test_party_search_recovers_after_a_failed_request(self) -> None:
+        parties = "**/api/v1/parties/?*"
+        self.page.goto(f"{self.live_server_url}/motions/")
+        self.page.route(parties, lambda route: route.fulfill(status=429))
+        search = self.page.locator("#search")
+        found = self.page.locator("#search-results a.party")
+        with self.page.expect_response(parties):
+            search.fill("Party 1")
+        expect(self.page.locator("#search-results .empty")).to_be_visible()
+        expect(found).to_have_count(0)
+        self.page.unroute(parties)
+        search.fill("Party 2")
+        expect(found).to_have_count(1)

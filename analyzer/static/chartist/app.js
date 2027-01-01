@@ -55,7 +55,7 @@ async function fetchJson(url) {
   if (!response.ok) {
     // Too many requests: the API says when to try again, in the page's language.
     const detail = response.status === 429
-      ? await response.json().then((body) => body.detail, () => null)
+      ? await response.json().then((body) => body?.detail, () => null)
       : null;
     throw new Error(detail || `HTTP error! status: ${response.status}`);
   }
@@ -331,7 +331,10 @@ const statusRequest = fetchJson("/api/v1/status/");
   let debounce;
 
   const loadParties = () => {
-    parties ??= fetchJson("/api/v1/parties/?limit=500").then(results).catch(() => []);
+    parties ??= fetchJson("/api/v1/parties/?limit=500").then(results).catch(() => {
+      parties = null; // Try again on the next search.
+      return [];
+    });
     return parties;
   };
   const options = () => [...box.querySelectorAll("a")];

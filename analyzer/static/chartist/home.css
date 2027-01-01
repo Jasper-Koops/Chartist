@@ -313,6 +313,9 @@ a:is(:hover, :focus-visible) .round-arrow { background: var(--accent); border-co
 /* Logos and axis labels over the map. */
 .map-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .map-logos[hidden], .map-axis[hidden], .map-tip[hidden] { display: none; }
+/* Not before the map has given them a place. */
+.map-logo:not([style*="transform"]) { visibility: hidden; }
+.map-logos.is-moving .map-logo { will-change: transform; }
 .map-logo { position: absolute; left: 0; top: 0; line-height: 0; border-radius: 6px; pointer-events: auto; transition: opacity 0.2s ease; }
 .map-logo .logo { box-shadow: 0 0 0 2px var(--hero-bg), 0 1px 3px rgba(60, 45, 20, 0.18); }
 .map-logo:is(:hover, :focus-visible) { z-index: 2000 !important; }

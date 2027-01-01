@@ -4,6 +4,7 @@ from datetime import date
 from typing import Any
 import requests
 from django.test import TestCase
+from scraper.tests.test_logos import image_file
 from scraper.dto import BesluitDTO, StemmingDTO
 from scraper.tests.factories import PartyFactory
 from django.core.management import call_command
@@ -242,6 +243,16 @@ class TestPartyLogos(TestCase):
         self.assertEqual(
             f"/party/{christenunie.pk}/logo/?v=2930", christenunie.logo_url
         )
+
+    def test_large_logo_is_stored_small(self) -> None:
+        large = image_file("PNG", (1851, 784))
+        self.logos[self.ids[0]] = MockedResponse({}, 200, content=large)
+        self.import_parties()
+        christenunie = Party.objects.get(abbreviation="ChristenUnie")
+        self.assertEqual("image/webp", christenunie.logo.content_type)
+        self.assertLess(len(christenunie.logo.image), len(large))
+        # Still the size the API reports, so it is not downloaded again.
+        self.assertEqual(2930, christenunie.logo_length)
 
     def test_failed_logo_is_skipped(self) -> None:
         self.import_parties()

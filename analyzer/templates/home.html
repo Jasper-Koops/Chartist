@@ -28,7 +28,7 @@
       <div class="plot" id="plot-3d"></div>
       <!-- Logos and axis labels drawn over the map, following its camera. -->
       <div class="map-overlay" id="map-overlay">
-        <div class="map-logos" id="map-logos" hidden></div>
+        <div class="map-logos" id="map-logos"></div>
         <a class="map-axis" id="axis-x" href="/component/1/" hidden></a>
         <a class="map-axis vertical" id="axis-y" href="/component/2/" hidden></a>
         <div class="map-tip" id="map-tip" hidden></div>
@@ -68,8 +68,8 @@
           <div class="row">
             <span class="label" id="label-marks">{% translate "Parties as" %}</span>
             <div class="segmented map-seg" role="group" aria-labelledby="label-marks">
-              <button type="button" data-marks="dots" aria-pressed="true">{% translate "Dots" %}</button>
-              <button type="button" data-marks="logos" aria-pressed="false">{% translate "Logos" %}</button>
+              <button type="button" data-marks="dots" aria-pressed="false">{% translate "Dots" %}</button>
+              <button type="button" data-marks="logos" aria-pressed="true">{% translate "Logos" %}</button>
             </div>
           </div>
           <div class="row">

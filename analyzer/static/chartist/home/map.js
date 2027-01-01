@@ -117,7 +117,7 @@ export function createMap(state, renderAxes) {
       target,
       [{
         type: "scatter3d",
-        mode: "markers+text",
+        ...traceStyle(landscape.marks),
         x: usable.map((p) => p.x),
         y: usable.map((p) => p.y),
         z: usable.map((p) => p.z),
@@ -637,6 +637,16 @@ export function createMap(state, renderAxes) {
     requestAnimationFrame(drawOverlay);
   }
 
+  // While the map moves, each logo has its own layer, so it moves without
+  // being repainted. Not once still: a scaled layer is a little blurred.
+  let logosStill;
+  function logosMove() {
+    const layer = document.getElementById("map-logos");
+    layer.classList.add("is-moving");
+    clearTimeout(logosStill);
+    logosStill = setTimeout(() => layer.classList.remove("is-moving"), 200);
+  }
+
   let overlaySignature = "";
   function drawOverlay() {
     requestAnimationFrame(drawOverlay);
@@ -651,6 +661,7 @@ export function createMap(state, renderAxes) {
     overlaySignature = signature;
 
     if (landscape.marks === "logos") {
+      logosMove();
       // Big in depth and bigger still once flat, where they are the map;
       // in depth, nearer parties larger than those further back.
       const base = 1.15 + 0.2 * landscape.flatness;
@@ -686,7 +697,14 @@ export function createMap(state, renderAxes) {
   new IntersectionObserver(([entry]) => { heroInView = entry.isIntersecting; })
     .observe(document.getElementById("hero"));
 
-  // Dots (Plotly's points and names) or logos (the layer above).
+  // Nothing drawn under the logos, but the trace stays: without one Plotly
+  // drops the scene too. Not opacity 0: see-through points slow down every
+  // frame.
+  const traceStyle = (marks) => marks === "dots"
+    ? { mode: "markers+text", hoverinfo: "all" }
+    : { mode: "none", hoverinfo: "skip" };
+
+  // Logos (the layer above, the default) or dots (Plotly's points and names).
   function setMarks(mode) {
     landscape.marks = mode;
     visit.save({ marks: mode });
@@ -696,13 +714,7 @@ export function createMap(state, renderAxes) {
     document.getElementById("map-tip").hidden = true;
     overlaySignature = "";
     if (landscape.has3d && window.Plotly) {
-      // Hidden, not removed: without a trace Plotly drops the scene too.
-      const dots = mode === "dots";
-      Plotly.restyle(document.getElementById("plot-3d"), {
-        mode: dots ? "markers+text" : "markers",
-        "marker.opacity": dots ? 1 : 0,
-        hoverinfo: dots ? "all" : "skip",
-      });
+      Plotly.restyle(document.getElementById("plot-3d"), traceStyle(mode));
       landscape.showDetails?.();
     }
   }
@@ -807,7 +819,7 @@ export function createMap(state, renderAxes) {
         setFlat(true, { animate: false });
       }
     }
-    if (returning.marks === "logos") setMarks("logos");
+    if (returning.marks === "dots") setMarks("dots");
   })().catch((error) => {
     document.getElementById("plot-3d").replaceChildren(
       el("div", { className: "placeholder" }, t("Could not load the landscape: {error}", { error: error.message }))
@@ -819,7 +831,7 @@ export function createMap(state, renderAxes) {
     depth: null,
     flat: false,
     flatness: 0,
-    marks: "dots",
+    marks: "logos",
     markerSize: null,
     textSize: null,
     usable: [],

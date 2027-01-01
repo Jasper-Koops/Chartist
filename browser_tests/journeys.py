@@ -265,7 +265,16 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(
             controls.get_by_role("button", name="2D", exact=True)
         ).to_have_attribute("aria-pressed", "true")
-        controls.get_by_role("button", name="Logos", exact=True).click()
+        logos = controls.get_by_role("button", name="Logos", exact=True)
+        first_logo = self.page.locator("#map-logos .map-logo").first
+        expect(logos).to_have_attribute("aria-pressed", "true")
+        expect(first_logo).to_be_visible()
+        controls.get_by_role("button", name="Dots", exact=True).click()
+        expect(first_logo).to_be_hidden()
+        self.page.reload()  # the choice is kept for the visit
+        expect(logos).to_have_attribute("aria-pressed", "false")
+        expect(first_logo).to_be_hidden()
+        logos.click()
         controls.get_by_role(
             "combobox", name="Highlight", exact=True
         ).select_option(str(self.parties[0].pk))

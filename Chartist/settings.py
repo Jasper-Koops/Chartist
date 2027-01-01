@@ -208,7 +208,7 @@ CELERY_TIMEZONE = TIME_ZONE
 # When the nightly update runs (cron syntax, in TIME_ZONE). Used by Celery
 # beat and by the Sentry cron monitor; a cron job or scheduled job that runs
 # `manage.py nightly_update` must use the same time.
-NIGHTLY_UPDATE_CRON = "15 0 * * *"
+NIGHTLY_UPDATE_CRON = "0 4 * * *"
 CELERY_BEAT_SCHEDULE = {
     "import_and_analyze": {
         "task": "scraper.tasks.import_and_analyze",

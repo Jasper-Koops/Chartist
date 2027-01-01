@@ -4,7 +4,7 @@
 #
 # First import: the site is empty until this job has run, and there is no
 # documented way to start it by hand. Set `cron` to a few minutes from now
-# (14:40 is `40 14 * * *`), and back to `15 0 * * *` once it has run.
+# (14:40 is `40 14 * * *`), and back to `0 4 * * *` once it has run.
 # Do not run it from the console: that shares the web container's memory.
 #
 # Keep the time equal to NIGHTLY_UPDATE_CRON in Chartist/settings.py.
@@ -12,7 +12,7 @@ jobs:
   - name: nightly-update
     kind: SCHEDULED
     schedule:
-      cron: 15 0 * * *
+      cron: 0 4 * * *
       time_zone: Europe/Amsterdam
     git:
       repo_clone_url: https://github.com/Jasper-Koops/Chartist.git

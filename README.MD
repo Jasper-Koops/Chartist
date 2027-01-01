@@ -71,7 +71,7 @@ python manage.py nightly_update
 ```
 
 Run that from cron or a scheduled job at the time in `NIGHTLY_UPDATE_CRON`
-(`Chartist/settings.py`, 00:15), or let Celery start it at that time. This
+(`Chartist/settings.py`, 04:00), or let Celery start it at that time. This
 needs a Redis server on `127.0.0.1:6379` (see `CELERY_BROKER_URL` in
 `Chartist/settings.py`; on Ubuntu: `sudo apt install redis-server`) and two
 processes next to the Django server:

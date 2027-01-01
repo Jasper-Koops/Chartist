@@ -18,9 +18,13 @@ register = template.Library()
 def asset(path: str) -> str:
     """
     The static URL with the file's modification time as version, so the
-    browser fetches a changed file instead of using its cached copy.
+    browser fetches a changed file instead of using its cached copy. On the
+    server the name itself has a hash of the contents: a version on top would
+    make browsers fetch every file again after each deploy.
     """
     url = static(path)
+    if url != f"{settings.STATIC_URL}{path}":
+        return url
     found = finders.find(path)
     if not found:
         return url

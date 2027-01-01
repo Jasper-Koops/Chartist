@@ -335,6 +335,19 @@ class BrowserJourneys(StaticLiveServerTestCase):
         )
         expect(self.page.locator("#party-grid .entry")).to_have_count(4)
 
+    def test_map_does_not_wait_long_for_the_chapters(self) -> None:
+        held: list[Route] = []
+        self.page.route(
+            "**/api/v1/agreement/*", lambda route: held.append(route)
+        )
+        self.page.goto(f"{self.live_server_url}/")
+        expect(self.page.locator("#map-logos .map-logo")).to_have_count(3)
+        self.assertEqual(1, len(held))
+        # The map takes the place of the message that it is loading.
+        expect(self.page.locator("#plot-3d .placeholder")).to_have_count(0)
+        held[0].continue_()
+        expect(self.page.locator("#party-grid .entry")).to_have_count(4)
+
     def test_map_catches_up_with_what_happened_while_it_loaded(self) -> None:
         scene = "document.getElementById('plot-3d')._fullLayout?.scene"
 

@@ -113,6 +113,7 @@ export function createMap(state, renderAxes) {
       tickfont: { color: CLEAR, size: 10 },
       backgroundcolor: CLEAR,
     });
+    target.replaceChildren();  // "Loading the map…": Plotly would leave it below the map
     Plotly.newPlot(
       target,
       [{
@@ -880,6 +881,11 @@ export function createMap(state, renderAxes) {
       return;
     }
     await plotlyLoaded;
+    // Drawing the map blocks the page for a while, so let the chapters appear
+    // first. A slow answer does not hold up the map for long.
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    await Promise.race([requests.matrix.catch(() => null), pause(500)]);
+    await pause(50);  // time to paint them
     landscape.has3d = renderPca3d(points, variance);
     if (!landscape.has3d) {
       document.getElementById("plot-3d").replaceChildren(

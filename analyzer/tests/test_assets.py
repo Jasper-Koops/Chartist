@@ -1,9 +1,24 @@
 import json
 import re
+from unittest import mock
 
 from django.test import SimpleTestCase
 
 from analyzer.templatetags.assets import asset, module_preloads
+
+
+class TestAsset(SimpleTestCase):
+    def test_plain_name_gets_a_version(self) -> None:
+        self.assertRegex(
+            asset("chartist/app.js"), r"^/static/chartist/app\.js\?v=\d+$"
+        )
+
+    def test_hashed_name_needs_no_version(self) -> None:
+        hashed = "/static/chartist/app.0123456789ab.js"
+        with mock.patch(
+            "analyzer.templatetags.assets.static", return_value=hashed
+        ):
+            self.assertEqual(hashed, asset("chartist/app.js"))
 
 
 class TestModulePreloads(SimpleTestCase):

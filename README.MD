@@ -107,6 +107,13 @@ The container updates the database tables when it starts. PostgreSQL enforces
 the `max_length` of a field and SQLite does not, so run the tests against
 PostgreSQL after changing a model.
 
+The API is public, so the server limits what it costs (`api/limits.py`,
+`api/caching.py`): at most 500 results per page, answers are kept for 5
+minutes, and each visitor gets 120 requests a minute (more gives a 429).
+Change that last one with the environment variable `API_RATE_LIMIT`, e.g.
+`300/min`; empty turns it off. On a development machine the cache and the rate
+limit are off.
+
 ## Error reports (Sentry)
 
 Set `SENTRY_DSN` in `Chartist/secrets/local.py` to send errors to Sentry

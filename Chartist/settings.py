@@ -148,8 +148,34 @@ REST_FRAMEWORK = {
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.OrderingFilter",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
-    "PAGE_SIZE": 100,
+    "DEFAULT_PAGINATION_CLASS": "api.limits.CappedPagination",
+    # The API is public and read-only, so it has no login. With one, a browser
+    # that still sends an old site password would be refused, and answers
+    # would differ per visitor, which the cache cannot share.
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_THROTTLE_CLASSES": ["api.limits.VisitorRateThrottle"],
+}
+
+# See api/limits.py. Off on a development machine and while the tests run.
+API_LIMITS = not local_secrets and sys.argv[1:2] != ["test"]
+API_CACHE_SECONDS = 5 * 60 if API_LIMITS else 0
+API_RATE_LIMIT = (
+    os.environ.get("API_RATE_LIMIT", "120/min") if API_LIMITS else ""
+)
+# In the memory of each server process. The entry limits keep that small: the
+# container has 512 MB.
+CACHES = {
+    # Counts the requests per visitor.
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "OPTIONS": {"MAX_ENTRIES": 5000},
+    },
+    # API answers; apart, so they cannot push out the counts.
+    "api": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "api",
+        "OPTIONS": {"MAX_ENTRIES": 100},
+    },
 }
 
 LOGGING = {

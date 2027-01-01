@@ -93,6 +93,19 @@ class RateLimitTest(LimitsTestCase):
         self.assertEqual(codes, [200, 200, 429])
         self.assertEqual(self.status("192.0.2.2"), 200)
 
+    def test_message_says_when_to_try_again(self) -> None:
+        for language, expected in {
+            "nl": r"^Te veel verzoeken\. Probeer het over \d+ seconden opnieuw\.$",
+            "en": r"^Too many requests\. Try again in \d+ seconds\.$",
+        }.items():
+            with self.subTest(language=language):
+                for _ in range(3):
+                    response = self.client.get(
+                        URL, headers={"accept-language": language}
+                    )
+                self.assertEqual(response.status_code, 429)
+                self.assertRegex(response.json()["detail"], expected)
+
     def test_forwarded_for_does_not_reset_the_limit(self) -> None:
         codes = [
             self.status("192.0.2.1", **{"x-forwarded-for": f"198.51.100.{n}"})

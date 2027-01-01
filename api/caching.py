@@ -1,13 +1,16 @@
 """The cache of the public API's answers."""
 
-from typing import Any
+from typing import Any, NoReturn
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponseBase
 from django.template.response import SimpleTemplateResponse
 from django.utils.cache import patch_cache_control
 from django.views.decorators.cache import cache_page
+from rest_framework.request import Request
 from rest_framework.views import APIView
+
+from api.errors import TooManyRequestsException
 
 
 def _keep_out_of_other_caches(response: HttpResponseBase) -> None:
@@ -37,3 +40,6 @@ class CachedAPIView(APIView):
         else:
             _keep_out_of_other_caches(response)
         return response
+
+    def throttled(self, request: Request, wait: float | None) -> NoReturn:
+        raise TooManyRequestsException(wait)

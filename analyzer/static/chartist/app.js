@@ -52,7 +52,13 @@ async function fetchJson(url) {
     headers: { Accept: "application/json" },
     credentials: "same-origin",
   });
-  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+  if (!response.ok) {
+    // Too many requests: the API says when to try again, in the page's language.
+    const detail = response.status === 429
+      ? await response.json().then((body) => body.detail, () => null)
+      : null;
+    throw new Error(detail || `HTTP error! status: ${response.status}`);
+  }
   return response.json();
 }
 

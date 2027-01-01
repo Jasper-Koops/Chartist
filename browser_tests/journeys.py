@@ -380,3 +380,12 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(self.page.locator("#positive .row-link")).to_have_count(25)
         self.page.locator("#positive .row-link").first.click()
         expect(self.page.locator("#vote-groups .party-tag")).to_have_count(3)
+
+    def test_too_many_requests_says_when_to_try_again(self) -> None:
+        message = "Too many requests. Try again in 48 seconds."
+        self.page.route(
+            "**/api/v1/items/?*",
+            lambda route: route.fulfill(status=429, json={"detail": message}),
+        )
+        self.page.goto(f"{self.live_server_url}/motions/")
+        expect(self.page.get_by_text(message)).to_be_visible()

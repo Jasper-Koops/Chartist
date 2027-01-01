@@ -225,7 +225,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 }
 .brand-mark svg { width: 14px; height: 14px; }
 .nav { display: flex; flex: none; gap: 2px; white-space: nowrap; }
-.menu-toggle { display: none; }
+.menu-toggle, .topbar-explain { display: none; }
+.prefs { display: flex; align-items: center; gap: 14px; }
 .nav a {
   color: var(--band-ink-2);
   font-size: 14px;
@@ -1004,6 +1005,17 @@ footer {
     cursor: pointer;
   }
   .menu-toggle[aria-expanded="true"] { background: var(--surface-2); }
+  .topbar-explain {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    flex: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .topbar-explain[aria-current="page"] { color: var(--band-ink); }
   .nav { display: none; }
   .nav.is-open {
     display: flex;
@@ -1031,6 +1043,9 @@ footer {
   .topbar-inner, .band-inner, main, footer { padding-left: 16px; padding-right: 16px; }
   .topbar-inner { gap: 14px; }
   .topbar-right { flex: 1; gap: 8px; }
+  .topbar-right > .prefs { display: none; }  /* until app.js moves them */
+  .nav .prefs { justify-content: space-between; margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--band-border); }
+  .nav .lang-switch button { padding: 7px 12px; }
   .nav.is-open { left: 16px; }
   .brand-name { display: none; }
   .search { width: auto; min-width: 0; flex: 1; }
@@ -1046,4 +1061,8 @@ footer {
   .ranking li { grid-template-columns: 128px minmax(0, 1fr) 48px; }
   .ranking .actions { grid-column: 1 / -1; justify-content: flex-end; }
   .logo.lg { --logo-h: 44px; }
+}
+/* iPhones zoom the page in on a field with smaller text, and stay there. */
+@media (max-width: 960px) and (pointer: coarse) {
+  .search input, input[type="search"].field, select, .pill-select select { font-size: 16px; }
 }

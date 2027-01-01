@@ -928,3 +928,11 @@ msgid ""
 msgstr ""
 "Laagste aandeel leden dat beide partijen rond de opvolgdatum delen: van de "
 "laatste leden van de voorganger en de eerste leden van de opvolger."
+
+#: analyzer/templates/base.html
+msgid "How it works"
+msgstr "Hoe werkt het?"
+
+#: analyzer/templates/home.html
+msgid "Tap a cell to see how often two parties vote alike."
+msgstr "Tik op een vakje om te zien hoe vaak twee partijen hetzelfde stemmen."

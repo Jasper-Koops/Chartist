@@ -134,8 +134,8 @@
       </div>
       <div class="switch" role="group" aria-label="{% translate 'Show the parties as' %}" id="axes-mode">
         <span class="switch-label">{% translate "Show" %}</span>
-        <button class="text-btn" type="button" data-mode="dots" aria-pressed="true">{% translate "Dots" %}</button>
-        <button class="text-btn" type="button" data-mode="logos" aria-pressed="false">{% translate "Logos" %}</button>
+        <button class="text-btn" type="button" data-mode="dots" aria-pressed="false">{% translate "Dots" %}</button>
+        <button class="text-btn" type="button" data-mode="logos" aria-pressed="true">{% translate "Logos" %}</button>
       </div>
     </div>
     <div class="axes" id="axes"><p class="hint">{% translate "Loading..." %}</p></div>
@@ -162,6 +162,7 @@
     <div class="matrix-scroll">
       <table class="matrix" id="matrix"><tr><td class="placeholder">{% translate "Loading..." %}</td></tr></table>
     </div>
+    <div class="matrix-pick" id="matrix-pick" aria-live="polite"><span>{% translate "Tap a cell to see how often two parties vote alike." %}</span></div>
     <p class="chapter-foot">{% translate "Click a cell to compare two parties motion by motion, or a name to open the party." %}</p>
   </section>
 

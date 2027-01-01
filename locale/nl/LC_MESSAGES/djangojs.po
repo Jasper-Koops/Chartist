@@ -231,10 +231,6 @@ msgstr "Volledig scherm"
 msgid "Exit fullscreen"
 msgstr "Volledig scherm sluiten"
 
-#: analyzer/static/chartist/home/map.js:750
-msgid "Explore"
-msgstr "Verken"
-
 #: analyzer/static/chartist/home/map.js:214
 #: analyzer/static/chartist/home/map.js:750
 msgid "Fullscreen"
@@ -471,3 +467,15 @@ msgstr "Nog geen overeenstemming per maand voor deze partij."
 #: analyzer/static/chartist/party_detail.js:255
 msgid "{party}: {share} ({count} motions)"
 msgstr "{party}: {share} ({count} moties)"
+
+#: analyzer/static/chartist/home/map.js
+msgid "Close"
+msgstr "Sluiten"
+
+#: analyzer/static/chartist/home/map.js
+msgid "Tap a party to open it."
+msgstr "Tik op een partij om die te openen."
+
+#: analyzer/static/chartist/home/map.js
+msgid "Swipe sideways to turn the map, tap a party to open it."
+msgstr "Veeg opzij om te draaien, tik om een partij te openen."

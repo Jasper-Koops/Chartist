@@ -6,6 +6,8 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.safestring import SafeString
 from django.utils.translation import get_language
 
 register = template.Library()
@@ -40,3 +42,15 @@ def javascript_catalog() -> str:
         {"lang": get_language(), "v": int(max(compiled, default=0))}
     )
     return f"{reverse('javascript-catalog')}?{query}"
+
+
+@register.simple_block_tag
+def page_title(content: str) -> SafeString:
+    """
+    The page's title, for the browser and for the preview of a shared link.
+    A template block can only be used once, so this writes both.
+    """
+    return format_html(
+        '<title>{0}</title>\n  <meta property="og:title" content="{0}">',
+        content,
+    )

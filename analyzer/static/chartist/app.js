@@ -277,9 +277,22 @@ const statusRequest = fetchJson("/api/v1/status/");
   window.matchMedia("(max-width: 960px)").addEventListener("change", close);
 })();
 
+// ---------- Header: language and theme move into the menu on phones ----------
+(() => {
+  const prefs = document.getElementById("prefs");
+  const nav = document.getElementById("main-nav");
+  if (!prefs || !nav) return;
+  const right = prefs.parentElement;
+  const phone = window.matchMedia("(max-width: 640px)");
+  const place = () => (phone.matches ? nav : right).append(prefs);
+  phone.addEventListener("change", place);
+  place();
+})();
+
 // ---------- Header: mark the current page ----------
 (() => {
   const current = document.body.dataset.nav;
+  if (current === "methodology") document.querySelector(".topbar-explain")?.setAttribute("aria-current", "page");
   if (current) document.querySelector(`.nav a[data-nav="${current}"]`)?.setAttribute("aria-current", "page");
 })();
 

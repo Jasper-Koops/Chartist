@@ -1,5 +1,6 @@
 """Run separately: python manage.py test browser_tests.journeys."""
 
+import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -168,9 +169,13 @@ class BrowserJourneys(StaticLiveServerTestCase):
                 expect(self.page.get_by_role("heading", level=1)).to_have_text(
                     "How Kamerkaart works"
                 )
-                self.assertEqual(
-                    1, self.page.locator('a[href="/methodology/"]').count()
+                explain = self.page.get_by_role(
+                    "link", name="How it works", exact=True
                 )
+                if width <= 960:
+                    expect(explain).to_be_visible()
+                else:
+                    expect(explain).to_be_hidden()
 
     def test_statistics_wrap_and_highlights_have_plotted_scores(self) -> None:
         self.page.goto(
@@ -284,6 +289,69 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(self.page.get_by_role("heading", level=1)).to_contain_text(
             "Party 0"
         )
+
+    def test_phone_map_turns_by_swiping_and_page_fits(self) -> None:
+        context = self.browser.new_context(
+            viewport={"width": 375, "height": 740},
+            locale="en-GB",
+            has_touch=True,
+            is_mobile=True,
+            reduced_motion="reduce",
+        )
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"{self.live_server_url}/")
+        expect(page.locator("#map-logos .map-logo")).to_have_count(3)
+        expect(page.locator(".topbar")).to_be_in_viewport(ratio=1)
+        self.assertEqual(375, page.evaluate("innerWidth"))
+
+        eye = """() => {
+            const { x, y } = document.getElementById("plot-3d")
+                .layout.scene.camera.eye;
+            return Math.atan2(y, x);
+        }"""
+        touch = context.new_cdp_session(page)
+
+        def swipe(dx: int, dy: int) -> None:
+            for step in range(11):
+                touch.send(
+                    "Input.dispatchTouchEvent",
+                    {
+                        "type": "touchMove" if step else "touchStart",
+                        "touchPoints": [
+                            {
+                                "x": 120 + dx * step / 10,
+                                "y": 500 + dy * step / 10,
+                            }
+                        ],
+                    },
+                )
+            touch.send(
+                "Input.dispatchTouchEvent",
+                {"type": "touchEnd", "touchPoints": []},
+            )
+            page.wait_for_timeout(300)
+
+        before = page.evaluate(eye)
+        swipe(150, 0)
+        self.assertNotAlmostEqual(before, page.evaluate(eye), places=1)
+        self.assertEqual(0, page.evaluate("scrollY"))
+        swipe(0, -200)
+        self.assertGreater(page.evaluate("scrollY"), 0)
+
+        cell = page.locator("#matrix td a").first
+        cell.scroll_into_view_if_needed()
+        cell.click()
+        expect(page.locator("#matrix-pick strong")).to_have_text(
+            re.compile(r"^P\d and P\d$")
+        )
+        scroller = page.locator(".matrix-scroll")
+        self.assertTrue(
+            scroller.evaluate("node => node.scrollWidth <= node.clientWidth")
+        )
+        page.locator("#matrix-pick a").click()
+        expect(page).to_have_url(re.compile(r"/pair/"))
 
     def test_motion_distinguishes_split_and_non_participation(self) -> None:
         self.page.goto(f"{self.live_server_url}/motion/{self.items[0].pk}/")

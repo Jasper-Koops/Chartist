@@ -13,6 +13,10 @@
   transition: transform 0.35s ease;
 }
 .immersive.scrolled .topbar, .immersive .topbar:focus-within { transform: none; }
+/* Phones and tablets: there from the start. */
+@media (max-width: 999px) {
+  .immersive .topbar { transform: none; transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .immersive .topbar { transition: none; }
 }
@@ -40,13 +44,13 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 7px;
 }
-.switch { display: inline-flex; align-items: center; gap: 18px; }
+.switch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .switch-label { font-size: 14px; color: var(--ink-3); margin-right: -4px; }
 /* The map's own controls: clear buttons on darker paper, the chosen
    view in ink. */
 .map-seg { background: var(--surface-2); border-color: var(--border-strong); }
 .map-seg button { font-size: 14px; padding: 6px 14px; color: var(--ink-2); }
-.map-seg [aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.map-seg [aria-pressed="true"], .map-seg [aria-pressed="true"]:hover { background: var(--ink); color: var(--bg); box-shadow: none; }
 .pill, .pill-select select {
   display: inline-flex;
   align-items: center;
@@ -249,7 +253,6 @@ a:is(:hover, :focus-visible) .round-arrow { background: var(--accent); border-co
 .map-dock .map-controls .pick { flex: none; }
 .map-dock .map-controls .actions { margin: 0; }
 .map-dock .pill span { display: none; }  /* icons, named by their title */
-.map-dock .pill.labelled span { display: inline; }  /* "Explore" on touch screens */
 .map-dock .pill[aria-pressed="true"] span { display: inline; }  /* "Exit fullscreen", always said */
 /* Fullscreen on a wide screen: the docked bar is one row, centred. */
 @media (min-width: 1000px) {
@@ -347,9 +350,12 @@ a.map-axis:hover span { color: var(--accent-ink); }
 .hero-copy .more { transition: opacity 0.4s ease; }
 .hero.is-calm .hero-copy .more { opacity: 0; }
 @media (pointer: coarse) {
-  /* The map fills the first screen: a swipe over it scrolls the page.
-     It turns in fullscreen. */
-  .hero .plot-frame:not(.is-fullscreen) .plot { pointer-events: none; }
+  /* The map fills the first screen: an up or down swipe over it scrolls
+     the page, a sideways one turns the map (turnByTouch in map.js). */
+  .hero .plot { pointer-events: none; }
+  .hero .plot-frame { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+  .hero .plot-frame.is-fullscreen { touch-action: none; }
+  .hero.is-calm .hero-copy .more { opacity: 1; }  /* no mouse to find out with */
 }
 
 /* ---------- The figures: one typeset line ---------- */
@@ -532,7 +538,7 @@ a.map-axis:hover span { color: var(--accent-ink); }
 .axes.logos .axis:first-child { padding-top: 0; border-top: 0; }
 .axes.logos .axis-text { grid-area: text; }
 .axes.logos .axis-line { grid-area: line; align-self: center; margin-top: 0; }
-.axes.logos .more { grid-area: more; align-self: start; }
+.axes.logos .more { grid-area: more; align-self: start; justify-self: start; }
 .axes.logos .axis-share { font-size: clamp(40px, 4vw, 52px); }
 
 /* Agreement: the matrix straight on the paper. */
@@ -631,9 +637,47 @@ a.map-axis:hover span { color: var(--accent-ink); }
   .axes.logos .axis { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "line" "more"; padding: 0; border-top: 0; }
   .axes.logos .axis-line { margin-top: 16px; }
 }
+@media (max-width: 999px) {
+  .immersive .map-info { top: calc(var(--header-h) + 20px); }
+}
+/* Phones: the whole matrix in the width of the screen, as colours only.
+   The cells are too small for numbers and for links, so a tap shows the
+   pair below the matrix, with the link to compare them. */
+.matrix-pick { display: none; }
 @media (max-width: 640px) {
-  .map-info { left: 16px; top: 16px; width: calc(100% - 32px); }
-  .hero-copy .lead, .map-caption .hero-legend { display: none; }
+  .matrix { width: 100%; table-layout: fixed; border-spacing: 1px; font-size: 11px; }
+  .matrix th.corner { width: 78px; }
+  .matrix th.row { padding: 0 5px 0 0; overflow: hidden; text-overflow: ellipsis; }
+  .matrix th.col { padding: 5px 0; height: 84px; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
+  .matrix th.col a { display: inline-block; max-height: 78px; overflow: hidden; }
+  .matrix td:not(.placeholder) { width: auto; min-width: 0; height: 22px; padding: 0; overflow: hidden; }
+  .matrix td a { height: 22px; line-height: 22px; text-indent: -99px; overflow: hidden; }
+  .matrix td.none { font-size: 0; }
+  .immersive .matrix td.is-picked { outline: 2px solid var(--ink); outline-offset: 0; }
+  .matrix-pick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--ink-2);
+    background: color-mix(in srgb, var(--surface-2) 60%, var(--bg));
+    border-radius: 12px;
+  }
+  .matrix-pick strong { display: block; color: var(--ink); }
+  .matrix-pick a { flex: none; padding: 8px 0; font-weight: 600; }
+}
+@media (max-width: 640px) and (max-height: 720px) {
+  .hero-copy .hero-legend, .hero-copy .eyebrow { display: none; }  /* room for the map */
+}
+@media (max-width: 640px) {
+  .map-info { left: 16px; width: calc(100% - 32px); }
+  .hero-copy .lead { font-size: 16px; }
+  .map-caption .hero-legend { display: none; }
+  .hero-copy .hero-legend span:last-child { display: none; }  /* the bar says enough */
   .map-caption h2 { font-size: 26px; margin-bottom: 4px; }
   .map-caption .hint { margin-top: 4px; }
   .map-dock .pill { padding: 6px 8px; }

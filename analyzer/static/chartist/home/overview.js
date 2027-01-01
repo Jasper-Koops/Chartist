@@ -2,7 +2,7 @@ import { mainAxisColor } from "./data.js";
 
 export function createOverview(state) {
   const { requests, onFocus, setFocus } = state;
-  const axesView = { analysis: null, points: null, mode: "dots" };
+  const axesView = { analysis: null, points: null, mode: "logos" };
 
   function renderAxes(analysis, allPoints, mode = axesView.mode) {
     Object.assign(axesView, { analysis, points: allPoints, mode });
@@ -164,7 +164,7 @@ export function createOverview(state) {
 
     const nameLink = (party) =>
       el("a", { href: `/party/${party.id}/`, title: names.get(party.id) || party.abbreviation }, party.abbreviation);
-    const header = el("tr", {}, el("th"));
+    const header = el("tr", {}, el("th", { className: "corner" }));
     parties.forEach((party) =>
       header.append(el("th", { className: "col" }, nameLink(party)))
     );
@@ -198,6 +198,7 @@ export function createOverview(state) {
       rows.push(row);
     }
     table.replaceChildren(...rows);
+    pickOnPhones(table);
 
     // Focus a party: its row and column stay bright.
     const cells = [...table.querySelectorAll("td, th[data-row], th[data-col]")];
@@ -215,6 +216,25 @@ export function createOverview(state) {
       applyFocus(partyId);
       chip.hidden = !partyId;
       chip.querySelector("strong").textContent = abbreviations.get(partyId) || "";
+    });
+  }
+
+  // Phones show the matrix as small cells without numbers (home.css): a tap
+  // shows the pair below it instead of going straight to its page.
+  function pickOnPhones(table) {
+    const box = document.getElementById("matrix-pick");
+    const phone = matchMedia("(max-width: 640px)");
+    table.addEventListener("click", (event) => {
+      const cell = event.target.closest("td");
+      const link = cell?.querySelector("a");
+      if (!phone.matches || !link) return;
+      event.preventDefault();
+      table.querySelector(".is-picked")?.classList.remove("is-picked");
+      cell.classList.add("is-picked");
+      const [pair, share] = cell.title.split(/: (.*)/);
+      box.replaceChildren(
+        el("span", {}, el("strong", {}, pair), share),
+        el("a", { href: link.getAttribute("href") }, t("Compare →")));
     });
   }
 

@@ -25,12 +25,34 @@ export function createMap(state, renderAxes) {
   const fromSpherical = ({ r, az, el }) =>
     ({ x: r * Math.cos(el) * Math.cos(az), y: r * Math.cos(el) * Math.sin(az), z: r * Math.sin(el) });
 
-  // Far enough out that the whole cloud fits the window; further on
-  // narrow screens. The flat view looks straight down, PC1 across and PC2
+  // Far enough out that the whole cloud fits the window. The flat view looks straight down, PC1 across and PC2
   // up, like a printed map.
-  const START_EYE = (target) =>
-    target.clientWidth < 600 ? { x: 1.2, y: 1.2, z: 0.7 } : { x: 1.02, y: 1.02, z: 0.56 };
-  const FLAT_DISTANCE = (target) => (target.clientWidth < 600 ? 1.8 : 1.3);
+  const NARROW = 1000;
+  const FULLSCREEN_DOMAIN = { x: [0, 1], y: [0.12, 0.97] };
+  const START_EYE = (target) => {
+    const direction = toSpherical({ x: 1.02, y: 1.02, z: 0.56 });
+    return fromSpherical({ ...direction, r: Math.max(direction.r, fitDistance(target, false)) });
+  };
+  const FLAT_DISTANCE = (target) => Math.max(1.3, fitDistance(target, true));
+  // The distance at which the map fits the width of a narrow screen; 0 on
+  // wide ones. Plotly's camera sees a fixed angle (45 degrees) from top to
+  // bottom, so a tall, narrow window cuts off the sides unless the camera
+  // steps back. In depth the parties must fit from every side, as the map
+  // turns; flat, the box itself must fit.
+  function fitDistance(target, flat) {
+    const width = target.clientWidth;
+    if (width >= NARROW || !landscape.ranges) return 0;
+    const domain = frameEl().classList.contains("is-fullscreen") ? FULLSCREEN_DOMAIN : sceneDomain(target, morph.p);
+    const height = target.clientHeight * (domain.y[1] - domain.y[0]);
+    const MARGIN = 32;  // at each side, for names and tick labels
+    const slope = (Math.tan(Math.PI / 8) * (width - 2 * MARGIN)) / height;
+    const spans = landscape.ranges.map(([lo, hi]) => hi - lo);
+    const longest = Math.max(...spans);
+    if (flat) return spans[0] / longest / 2 / slope;
+    const [midX, midY] = landscape.ranges.map(([lo, hi]) => (lo + hi) / 2);
+    const reach = Math.max(...landscape.usable.map((p) => Math.hypot(p.x - midX, p.y - midY))) / longest;
+    return reach * Math.sqrt(1 + 1 / slope ** 2);
+  }
 
   // Scrolling over the map scrolls the page; only fullscreen zooms. That
   // is done by `letPageScroll` below, not by turning Plotly's scrollZoom
@@ -132,6 +154,7 @@ export function createMap(state, renderAxes) {
     buildLogos(usable);
     calmUntilGrabbed(target);
     autoRotate(target);
+    if (touchScreen) turnByTouch(target);
     return true;
   }
 
@@ -166,7 +189,8 @@ export function createMap(state, renderAxes) {
   function sceneDomain(target, p = 0) {
     const width = target.clientWidth;
     const mix = (a, b) => a + (b - a) * p;
-    if (width < 1000) return { x: [0, 1], y: [0.12, mix(0.82, 0.78)] };
+    // (Always as tall, so the map keeps its size while it moves up.)
+    if (width < NARROW) return { x: [0, 1], y: [mix(0.06, 0.12), mix(0.72, 0.78)] };
     const caption = document.getElementById("map-caption");
     const captionEnd = Math.min((caption.offsetLeft + caption.offsetWidth + 32) / width, 0.4);
     return { x: [mix(0.3, captionEnd), 1], y: [0.04, mix(1, 0.94)] };
@@ -209,9 +233,107 @@ export function createMap(state, renderAxes) {
     requestAnimationFrame(frame);
   }
 
+  // On touch screens Plotly gets no touches (home.css): it would keep
+  // every swipe for itself, and the page could not scroll past the map.
+  // Here a sideways swipe turns the map and an up or down one scrolls the
+  // page (`touch-action`; the browser then cancels the pointer). In
+  // fullscreen every direction turns, and two fingers zoom.
+  function turnByTouch(target) {
+    const surface = frameEl();
+    const fingers = new Map();
+    let start = null;
+    let dragging = false;
+    let eye = null;  // the camera to draw in the next frame
+    const inDepth = () => !landscape.flat && landscape.flatness < 0.01;
+    const isFullscreen = () => surface.classList.contains("is-fullscreen");
+    const spread = () => {
+      const [a, b] = [...fingers.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    function moveCamera(change) {
+      const queued = eye !== null;
+      eye = change(eye || toSpherical(target.layout.scene.camera.eye));
+      if (queued) return;
+      requestAnimationFrame(() => {
+        if (inDepth()) Plotly.relayout(target, { "scene.camera.eye": fromSpherical(eye) });
+        eye = null;
+      });
+    }
+    function beginDrag() {
+      dragging = true;
+      landscape.stopRotating?.();
+      landscape.showDetails?.();
+      morph.plan = null;  // scrolling on flattens it from where it is left
+    }
+    surface.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".map-dock, .map-start")) return;
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (fingers.size === 1) {
+        dragging = false;
+        start = { x: event.clientX, y: event.clientY, time: event.timeStamp, onLink: Boolean(event.target.closest("a")) };
+      } else {
+        start = null;  // two fingers: not a tap
+      }
+    });
+    surface.addEventListener("pointermove", (event) => {
+      const last = fingers.get(event.pointerId);
+      if (!last) return;
+      const now = { x: event.clientX, y: event.clientY };
+      if (fingers.size === 2) {
+        const before = spread();
+        fingers.set(event.pointerId, now);
+        if (!isFullscreen() || !inDepth() || !before || !spread()) return;
+        if (!dragging) beginDrag();
+        const fit = toSpherical(START_EYE(target)).r;
+        const factor = before / spread();
+        moveCamera((at) => ({ ...at, r: Math.min(Math.max(at.r * factor, fit * 0.35), fit * 1.3) }));
+        return;
+      }
+      if (!dragging) {
+        if (!start || !inDepth()) return;
+        const [dx, dy] = [Math.abs(now.x - start.x), Math.abs(now.y - start.y)];
+        if (Math.hypot(dx, dy) < 8 || (!isFullscreen() && dy > dx)) return;
+        beginDrag();
+        surface.setPointerCapture(event.pointerId);
+      }
+      fingers.set(event.pointerId, now);
+      // Half a turn for a swipe across the whole screen.
+      const perPixel = Math.PI / target.clientWidth;
+      moveCamera((at) => ({
+        ...at,
+        az: at.az - (now.x - last.x) * perPixel,
+        el: Math.min(Math.max(at.el + (now.y - last.y) * perPixel, 0.05), 1.45),
+      }));
+    });
+    const lift = (event) => {
+      if (!fingers.delete(event.pointerId)) return;
+      const tapped = event.type === "pointerup" && start && !dragging && !start.onLink
+        && event.timeStamp - start.time < 500
+        && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8;
+      if (tapped) openPartyAt(event.clientX, event.clientY);
+      if (!fingers.size) start = null;
+    };
+    surface.addEventListener("pointerup", lift);
+    surface.addEventListener("pointercancel", lift);
+
+    // The party whose dot or name is nearest to a tap, if close enough.
+    function openPartyAt(x, y) {
+      const project = landscape.marks === "dots" && projector(target);
+      if (!project) return;
+      const origin = target.getBoundingClientRect();
+      const nearest = landscape.usable.map((p) => {
+        const at = project(p.x, p.y, landscape.flat ? 0 : p.z);
+        const dx = x - origin.left - at.x;
+        const nameWidth = p.label.length * 6;
+        return { p, away: Math.hypot(Math.max(-dx, dx - nameWidth, 0), y - origin.top - at.y) };
+      }).sort((a, b) => a.away - b.away)[0];
+      if (nearest && nearest.away <= 22) window.location.href = `/party/${nearest.p.partyId}/`;
+    }
+  }
+
   const touchScreen = matchMedia("(pointer: coarse)").matches;
   const heroHint = (flat) => touchScreen
-    ? t("Fullscreen")
+    ? flat ? t("Tap a party to open it.") : t("Swipe sideways to turn the map, tap a party to open it.")
     : flat ? t("Click a party to open it.") : t("Drag to turn the map, click a party to open it.");
   const showHint = (flat) => {
     document.getElementById("hero-hint").textContent = heroHint(flat);
@@ -558,7 +680,7 @@ export function createMap(state, renderAxes) {
     const bottom = project((xRange[0] + xRange[1]) / 2, yRange[0], 0);
     const left = project(xRange[0], (yRange[0] + yRange[1]) / 2, 0);
     xLabel.style.transform = `translate(${bottom.x}px, ${bottom.y + 14}px) translate(-50%, 0)`;
-    yLabel.style.transform = `translate(${left.x - 46}px, ${left.y}px) translate(-50%, -50%) rotate(-90deg)`;
+    yLabel.style.transform = `translate(${Math.max(left.x - 46, 11)}px, ${left.y}px) translate(-50%, -50%) rotate(-90deg)`;
   }
   let heroInView = true;
   new IntersectionObserver(([entry]) => { heroInView = entry.isIntersecting; })
@@ -732,12 +854,13 @@ export function createMap(state, renderAxes) {
     if (landscape.has3d && window.Plotly) {
       const target = document.getElementById("plot-3d");
       // The whole window, above the docked controls, and the camera that
-      // much closer, so the map really grows (back out on leaving).
-      const full = { x: [0, 1], y: [0.12, 0.97] };
-      target.layout.scene.domain = on ? full : sceneDomain(target, morph.p);
+      // much closer, so the map really grows (back out on leaving). On
+      // narrow screens the width is the limit: as close as still fits.
+      target.layout.scene.domain = on ? FULLSCREEN_DOMAIN : sceneDomain(target, morph.p);
       const camera = target.layout.scene.camera;
       if (camera?.eye && landscape.fullscreen !== on) {
-        const factor = on ? 0.86 : 1 / 0.86;
+        const fit = landscape.flat ? FLAT_DISTANCE(target) : toSpherical(START_EYE(target)).r;
+        const factor = target.clientWidth < NARROW ? fit / toSpherical(camera.eye).r : on ? 0.86 : 1 / 0.86;
         camera.eye = { x: camera.eye.x * factor, y: camera.eye.y * factor, z: camera.eye.z * factor };
       }
       landscape.fullscreen = on;
@@ -746,10 +869,8 @@ export function createMap(state, renderAxes) {
     overlaySignature = "";
   }
   const toggleFullscreen = () => setFullscreen(!frame.classList.contains("is-fullscreen"));
-  // On touch screens the map turns only in fullscreen: the button says so.
-  const fullscreenLabel = (on) => (on ? t("Exit fullscreen") : touchScreen ? t("Explore") : t("Fullscreen"));
+  const fullscreenLabel = (on) => (!on ? t("Fullscreen") : touchScreen ? t("Close") : t("Exit fullscreen"));
   fullscreenButton.querySelector("span").textContent = fullscreenLabel(false);
-  fullscreenButton.classList.toggle("labelled", touchScreen);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && frame.classList.contains("is-fullscreen")) setFullscreen(false);
   });

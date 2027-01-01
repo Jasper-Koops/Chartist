@@ -1,9 +1,10 @@
 import io
 from importlib import import_module
+from unittest import mock
 
 from django.apps import apps
 from django.test import SimpleTestCase, TestCase
-from PIL import Image
+from PIL import Image, ImageCms
 
 from scraper.logos import shrink_logo
 from scraper.models import Party, PartyLogo
@@ -56,6 +57,36 @@ class TestShrinkLogo(SimpleTestCase):
         logo = (image_file("PNG", (800, 400))[:200], "image/png")
         with self.assertLogs("scraper.logos", "WARNING"):
             self.assertEqual(logo, shrink_logo(*logo))
+
+    def test_16_bit_greyscale_is_kept(self) -> None:
+        output = io.BytesIO()
+        Image.new("I;16", (400, 400), 30000).save(output, "PNG")
+        logo = (output.getvalue(), "image/png")
+        with self.assertLogs("scraper.logos", "WARNING"):
+            self.assertEqual(logo, shrink_logo(*logo))
+
+    def test_image_with_too_many_pixels_is_not_decoded(self) -> None:
+        output = io.BytesIO()
+        Image.new("1", (5000, 4001)).save(output, "PNG")
+        logo = (output.getvalue(), "image/png")
+        with (
+            self.assertLogs("scraper.logos", "WARNING"),
+            mock.patch("PIL.ImageFile.ImageFile.load") as load,
+        ):
+            self.assertEqual(logo, shrink_logo(*logo))
+        load.assert_not_called()
+
+    def test_colour_profile_is_kept(self) -> None:
+        profile = ImageCms.ImageCmsProfile(
+            ImageCms.createProfile("sRGB")
+        ).tobytes()
+        output = io.BytesIO()
+        Image.effect_noise((800, 400), 80).convert("RGB").save(
+            output, "PNG", icc_profile=profile
+        )
+        image, _ = shrink_logo(output.getvalue(), "image/png")
+        with Image.open(io.BytesIO(image)) as logo:
+            self.assertEqual(profile, logo.info["icc_profile"])
 
 
 class TestShrinkLogosMigration(TestCase):

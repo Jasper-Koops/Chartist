@@ -1,5 +1,8 @@
 // Plotly internals used by the logo overlay and image crop live here.
 export const sceneContainer = (target) => target._fullLayout?.scene?._scene?.container;
+// Pass a mouse event from the layer above on to the scene below.
+export const forwardToScene = (target, event) =>
+  sceneContainer(target)?.querySelector("canvas")?.dispatchEvent(new event.constructor(event.type, event));
 export function sceneGeometry(target) {
   const scene = target._fullLayout?.scene?._scene;
   const camera = scene?.glplot?.cameraParams;

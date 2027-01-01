@@ -1,5 +1,5 @@
 import { toPoints, mainAxisColor, displayedVariance } from "./data.js";
-import { projector, sceneGeometry } from "./plotly-scene.js";
+import { forwardToScene, projector, sceneGeometry } from "./plotly-scene.js";
 import { registerMapExport } from "./export.js";
 
 export function createMap(state, renderAxes) {
@@ -611,6 +611,59 @@ export function createMap(state, renderAxes) {
   // projected to the screen. The flat map gets its axis labels this way
   // too, with the share each axis explains.
   const frameEl = () => document.getElementById("plot-frame");
+  let tipLogo = null;  // the logo whose tooltip is shown
+  function placeTip() {
+    if (!tipLogo) return;
+    const at = tipLogo.style.transform.match(/-?[\d.]+(?=px)/g) || [0, 0];
+    document.getElementById("map-tip").style.transform =
+      `translate(${at[0]}px, ${at[1]}px) translate(-50%, calc(-100% - 18px))`;
+  }
+  function hideTip() {
+    tipLogo = null;
+    document.getElementById("map-tip").hidden = true;
+  }
+
+  // The logos lie over Plotly's scene. Pressing the mouse on one starts a
+  // drag there, and zooming goes through; a press that stays in place still
+  // opens the party. While the button is down the logos let the mouse
+  // through, so the map does not stall where the drag crosses one.
+  function dragThroughLogos(layer) {
+    const target = document.getElementById("plot-3d");
+    const surface = frameEl();
+    let byMouse = false;  // not the mouse events a browser makes of a tap
+    let pressed = null;
+    surface.addEventListener("pointerdown", (event) => { byMouse = event.pointerType === "mouse"; }, { capture: true });
+    surface.addEventListener("mousedown", (event) => {
+      if (!byMouse || !event.isTrusted || event.button !== 0) return;
+      const link = event.target.closest(".map-logo");
+      const onMap = link || target.contains(event.target);
+      if (!onMap || (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey))) return;
+      layer.classList.add("is-dragging");
+      if (!link) return;
+      event.preventDefault();  // no dragging of the link itself
+      pressed = { link, x: event.clientX, y: event.clientY, moved: false };
+      hideTip();
+      landscape.stopRotating?.();
+      landscape.showDetails?.();
+      forwardToScene(target, event);
+    });
+    window.addEventListener("mousemove", (event) => {
+      if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 5) pressed.moved = true;
+    }, { capture: true });
+    window.addEventListener("mouseup", (event) => {
+      if (event.button !== 0) return;
+      layer.classList.remove("is-dragging");
+      const press = pressed;
+      pressed = null;
+      if (press && !press.moved) press.link.click();
+    }, { capture: true });
+    layer.addEventListener("wheel", (event) => {
+      if (!surface.classList.contains("is-fullscreen")) return;  // scrolls the page
+      event.preventDefault();
+      forwardToScene(target, event);
+    }, { passive: false });
+  }
+
   function buildLogos(usable) {
     const layer = document.getElementById("map-logos");
     const tip = document.getElementById("map-tip");
@@ -622,11 +675,11 @@ export function createMap(state, renderAxes) {
         tip.replaceChildren(p.name, el("span", {},
           `PC1 ${number(p.x, 1)} · PC2 ${number(p.y, 1)} · PC3 ${number(p.z, 1)}`));
         tip.hidden = false;
-        const at = link.style.transform.match(/-?[\d.]+(?=px)/g) || [0, 0];
-        tip.style.transform = `translate(${at[0]}px, ${at[1]}px) translate(-50%, calc(-100% - 18px))`;
+        tipLogo = link;
+        placeTip();
       };
       for (const type of ["mouseenter", "focus"]) link.addEventListener(type, show);
-      for (const type of ["mouseleave", "blur"]) link.addEventListener(type, () => { tip.hidden = true; });
+      for (const type of ["mouseleave", "blur"]) link.addEventListener(type, hideTip);
       return link;
     }));
     onFocus((partyId) => {
@@ -634,11 +687,13 @@ export function createMap(state, renderAxes) {
       layer.querySelectorAll(".map-logo").forEach((link) =>
         link.classList.toggle("is-focus", Number(link.dataset.party) === partyId));
     });
+    dragThroughLogos(layer);
     requestAnimationFrame(drawOverlay);
   }
 
   // While the map moves, each logo has its own layer, so it moves without
-  // being repainted. Not once still: a scaled layer is a little blurred.
+  // being repainted. Not once still: repainted at their size they are
+  // sharper than a scaled layer.
   let logosStill;
   function logosMove() {
     const layer = document.getElementById("map-logos");
@@ -664,7 +719,9 @@ export function createMap(state, renderAxes) {
       logosMove();
       // Big in depth and bigger still once flat, where they are the map;
       // in depth, nearer parties larger than those further back.
-      const base = 1.15 + 0.2 * landscape.flatness;
+      // They are laid out at twice their size (home.css) and only ever
+      // scaled down, as a layer scaled up while the map moves is blurred.
+      const base = (1.15 + 0.2 * landscape.flatness) / 2;
       const placed = landscape.usable.map((p) => project(p.x, p.y, p.z));
       const meanDistance = placed.reduce((sum, at) => sum + at.distance, 0) / placed.length;
       document.querySelectorAll("#map-logos .map-logo").forEach((link, i) => {
@@ -674,6 +731,7 @@ export function createMap(state, renderAxes) {
           `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -50%) scale(${(base * near).toFixed(3)})`;
         link.style.zIndex = Math.round((1 - at.depth) * 1000);  // nearer on top
       });
+      placeTip();
     }
     // Flat: name each axis, with its share, beside the map's edge.
     const [xRange, yRange] = landscape.ranges;
@@ -711,7 +769,7 @@ export function createMap(state, renderAxes) {
     document.querySelectorAll("#map-controls [data-marks]").forEach((button) =>
       button.setAttribute("aria-pressed", String(button.dataset.marks === mode)));
     document.getElementById("map-logos").hidden = mode !== "logos";
-    document.getElementById("map-tip").hidden = true;
+    hideTip();
     overlaySignature = "";
     if (landscape.has3d && window.Plotly) {
       Plotly.restyle(document.getElementById("plot-3d"), traceStyle(mode));
@@ -819,7 +877,6 @@ export function createMap(state, renderAxes) {
         setFlat(true, { animate: false });
       }
     }
-    if (returning.marks === "dots") setMarks("dots");
   })().catch((error) => {
     document.getElementById("plot-3d").replaceChildren(
       el("div", { className: "placeholder" }, t("Could not load the landscape: {error}", { error: error.message }))
@@ -841,6 +898,7 @@ export function createMap(state, renderAxes) {
     showDetails: null,
     stopRotating: null,
   };
+  if (returning.marks === "dots") setMarks("dots");  // before the map is drawn
   // Plotly loads with `defer`, which runs before DOMContentLoaded.
   const plotlyLoaded = new Promise((resolve) => {
     if (document.readyState !== "loading") resolve();

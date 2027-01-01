@@ -299,6 +299,54 @@ class BrowserJourneys(StaticLiveServerTestCase):
             "Party 0"
         )
 
+    def test_mouse_drags_and_zooms_the_map_from_a_logo(self) -> None:
+        self.page.emulate_media(reduced_motion="reduce")
+        self.page.goto(f"{self.live_server_url}/")
+        logo = self.page.locator("#map-logos .map-logo").last
+        expect(logo).to_be_visible()
+        eye = """() => {
+            const { x, y, z } = document.getElementById("plot-3d")
+                ._fullLayout.scene._scene.getCamera().eye;
+            return { angle: Math.atan2(y, x), distance: Math.hypot(x, y, z) };
+        }"""
+
+        def point_at_logo() -> tuple[float, float]:
+            self.page.wait_for_timeout(400)
+            box = logo.bounding_box()
+            assert box is not None
+            x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+            self.page.mouse.move(x, y)
+            return x, y
+
+        # The first press draws the axes, and Plotly misses the movement
+        # meanwhile (also beside the logos); have them drawn already.
+        self.page.locator("#plot-3d").dispatch_event("keydown")
+        x, y = point_at_logo()
+        before = self.page.evaluate(eye)
+        self.page.mouse.down()
+        self.page.mouse.move(x - 160, y, steps=8)
+        self.page.mouse.up()
+        self.page.wait_for_timeout(300)
+        after = self.page.evaluate(eye)
+        self.assertNotAlmostEqual(before["angle"], after["angle"], places=1)
+        self.assertEqual("/", self.page.evaluate("location.pathname"))
+
+        self.page.evaluate("document.getElementById('fullscreen').click()")
+        point_at_logo()
+        before = self.page.evaluate(eye)
+        self.page.mouse.wheel(0, 200)
+        self.page.wait_for_timeout(300)
+        after = self.page.evaluate(eye)
+        self.assertNotAlmostEqual(
+            before["distance"], after["distance"], places=2
+        )
+
+        # A press that stays in place opens the party.
+        point_at_logo()
+        self.page.mouse.down()
+        self.page.mouse.up()
+        expect(self.page).to_have_url(re.compile(r"/party/\d+/$"))
+
     def test_phone_map_turns_by_swiping_and_page_fits(self) -> None:
         context = self.browser.new_context(
             viewport={"width": 375, "height": 740},

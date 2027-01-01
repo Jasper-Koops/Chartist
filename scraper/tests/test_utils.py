@@ -241,7 +241,7 @@ class TestPartyLogos(TestCase):
         self.assertEqual("image/jpeg", sp.logo.content_type)
         self.assertEqual(2930, christenunie.logo_length)
         self.assertEqual(
-            f"/party/{christenunie.pk}/logo/?v=2930", christenunie.logo_url
+            f"/party/{christenunie.pk}/logo/?v=2930-2", christenunie.logo_url
         )
 
     def test_large_logo_is_stored_small(self) -> None:

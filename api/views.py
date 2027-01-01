@@ -12,7 +12,9 @@ from scraper.serializers import (
     KeyParliamentaryItemSerializer,
 )
 from analyzer.compare import RELATIONS, pair_votes, related_items, summarize
+from api.caching import CachedAPIView
 from api.errors import NoAnalysisFoundException
+from api.limits import MatrixPagination
 from django.db.models import (
     Count,
     Exists,
@@ -29,7 +31,6 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.serializers import BaseSerializer
 from analyzer.serializers import (
     AgreementMatrixSerializer,
@@ -60,7 +61,7 @@ from scraper.models import (
 )
 
 
-class PartyViewSet(ReadOnlyModelViewSet[Party]):
+class PartyViewSet(CachedAPIView, ReadOnlyModelViewSet[Party]):
     queryset = Party.objects.all()
     serializer_class = PartySerializer
     filterset_fields = ["id", "abbreviation", "name"]
@@ -252,7 +253,7 @@ class PartyViewSet(ReadOnlyModelViewSet[Party]):
         )
 
 
-class PartyVoteViewSet(ReadOnlyModelViewSet[PartyVote]):
+class PartyVoteViewSet(CachedAPIView, ReadOnlyModelViewSet[PartyVote]):
     queryset = PartyVote.objects.all()
     serializer_class = PartyVoteSerializer
     filterset_fields = {
@@ -264,7 +265,9 @@ class PartyVoteViewSet(ReadOnlyModelViewSet[PartyVote]):
     }
 
 
-class ParliamentaryItemViewSet(ReadOnlyModelViewSet[ParliamentaryItem]):
+class ParliamentaryItemViewSet(
+    CachedAPIView, ReadOnlyModelViewSet[ParliamentaryItem]
+):
     # Newest vote first by default; ?ordering= overrides it.
     queryset = ParliamentaryItem.objects.order_by(
         F("vote_date").desc(nulls_last=True), "-id"
@@ -332,7 +335,9 @@ class ParliamentaryItemViewSet(ReadOnlyModelViewSet[ParliamentaryItem]):
         return ParliamentaryItemSerializer
 
 
-class KeyParliamentaryItemViewSet(ReadOnlyModelViewSet[ParliamentaryItem]):
+class KeyParliamentaryItemViewSet(
+    CachedAPIView, ReadOnlyModelViewSet[ParliamentaryItem]
+):
     """
     The 10 items with the highest total absolute loading across all
     components of the latest analysis.
@@ -362,7 +367,7 @@ class KeyParliamentaryItemViewSet(ReadOnlyModelViewSet[ParliamentaryItem]):
         return queryset.filter(id__in=top_ids).order_by("-total_loading")
 
 
-class PCAAnalysisViewSet(ReadOnlyModelViewSet[PCAAnalysis]):
+class PCAAnalysisViewSet(CachedAPIView, ReadOnlyModelViewSet[PCAAnalysis]):
     queryset = PCAAnalysis.objects.all()
     serializer_class = PCAAnalysisSerializer
     filterset_fields = {
@@ -370,7 +375,7 @@ class PCAAnalysisViewSet(ReadOnlyModelViewSet[PCAAnalysis]):
     }
 
 
-class PCAComponentViewSet(ReadOnlyModelViewSet[PCAComponent]):
+class PCAComponentViewSet(CachedAPIView, ReadOnlyModelViewSet[PCAComponent]):
     queryset = PCAComponent.objects.all()
     serializer_class = PCAComponentSerializer
     filterset_fields = {
@@ -440,20 +445,24 @@ class PCAComponentViewSet(ReadOnlyModelViewSet[PCAComponent]):
 
 
 class PCAComponentPartyScoreViewSet(
-    ReadOnlyModelViewSet[PCAComponentPartyScore]
+    CachedAPIView, ReadOnlyModelViewSet[PCAComponentPartyScore]
 ):
     queryset = PCAComponentPartyScore.objects.all()
     serializer_class = PCAComponentPartyScoreSerializer
     filterset_class = PCAComponentPartyScoreFilter
 
 
-class PCAItemLoadingViewSet(ReadOnlyModelViewSet[PCAItemLoading]):
+class PCAItemLoadingViewSet(
+    CachedAPIView, ReadOnlyModelViewSet[PCAItemLoading]
+):
     queryset = PCAItemLoading.objects.all()
     serializer_class = PCAItemLoadingSerializer
     filterset_class = PCAItemLoadingFilter
 
 
-class AgreementMatrixViewSet(ReadOnlyModelViewSet[AgreementMatrix]):
+class AgreementMatrixViewSet(
+    CachedAPIView, ReadOnlyModelViewSet[AgreementMatrix]
+):
     """Stored agreement matrices, newest first."""
 
     queryset = AgreementMatrix.objects.prefetch_related(
@@ -466,12 +475,13 @@ class AgreementMatrixViewSet(ReadOnlyModelViewSet[AgreementMatrix]):
         )
     ).order_by("-created_at")
     serializer_class = AgreementMatrixSerializer
+    pagination_class = MatrixPagination
     filterset_fields = {
         "created_at": ["exact", "gte", "lte"],
     }
 
 
-class StatusView(APIView):
+class StatusView(CachedAPIView):
     """
     How fresh the data is: when the last successful sync with the API
     finished (and when the last one failed, if it did), the oldest and newest

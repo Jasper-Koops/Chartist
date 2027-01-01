@@ -149,6 +149,8 @@
   font-size: 13px;
   color: var(--ink-3);
 }
+/* Keeps its room, so the controls below it stay in place. */
+.hero-legend.is-unused { visibility: hidden; }
 .hero-legend .bar {
   width: 140px;
   height: 6px;
@@ -313,8 +315,15 @@ a:is(:hover, :focus-visible) .round-arrow { background: var(--accent); border-co
 /* Logos and axis labels over the map. */
 .map-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .map-logos[hidden], .map-axis[hidden], .map-tip[hidden] { display: none; }
-.map-logo { position: absolute; left: 0; top: 0; line-height: 0; border-radius: 6px; pointer-events: auto; transition: opacity 0.2s ease; }
-.map-logo .logo { box-shadow: 0 0 0 2px var(--hero-bg), 0 1px 3px rgba(60, 45, 20, 0.18); }
+/* Not before the map has given them a place. */
+.map-logo:not([style*="transform"]) { visibility: hidden; }
+.map-logos.is-moving .map-logo { will-change: transform; }
+.map-logos.is-dragging .map-logo { pointer-events: none; }
+/* Logos at twice their size: map.js scales them down to fit. */
+.map-logo { position: absolute; left: 0; top: 0; line-height: 0; border-radius: 12px; pointer-events: auto; transition: opacity 0.2s ease; }
+.map-logo:focus-visible { outline-width: 4px; }
+.map-logo .logo.md { --logo-h: 56px; padding: 4px 6px; border-width: 2px; border-radius: 10px; }
+.map-logo .logo { box-shadow: 0 0 0 4px var(--hero-bg), 0 2px 6px rgba(60, 45, 20, 0.18); }
 .map-logo:is(:hover, :focus-visible) { z-index: 2000 !important; }
 .map-logos.focusing .map-logo:not(.is-focus) { opacity: 0.25; }
 .map-axis {

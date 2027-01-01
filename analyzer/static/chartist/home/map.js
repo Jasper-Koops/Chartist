@@ -1,5 +1,5 @@
 import { toPoints, mainAxisColor, displayedVariance } from "./data.js";
-import { projector, sceneGeometry } from "./plotly-scene.js";
+import { forwardToScene, moveCamera, projector, sceneGeometry } from "./plotly-scene.js";
 import { registerMapExport } from "./export.js";
 
 export function createMap(state, renderAxes) {
@@ -91,7 +91,7 @@ export function createMap(state, renderAxes) {
     const byX = [...usable].sort((a, b) => a.x - b.x);
     document.querySelectorAll(".legend-lo").forEach((node) => { node.textContent = byX[0].label; });
     document.querySelectorAll(".legend-hi").forEach((node) => { node.textContent = byX.at(-1).label; });
-    document.querySelectorAll(".hero-legend").forEach((node) => { node.hidden = false; });
+    showLegend();
     // Fixed ranges and sides in proportion to them: one scale in every
     // direction. Flattening shrinks the box's depth, not the data.
     const ranges = [usable.map((p) => p.x), usable.map((p) => p.y), usable.map((p) => p.z)].map(paddedRange);
@@ -113,11 +113,12 @@ export function createMap(state, renderAxes) {
       tickfont: { color: CLEAR, size: 10 },
       backgroundcolor: CLEAR,
     });
+    target.replaceChildren();  // "Loading the map…": Plotly would leave it below the map
     Plotly.newPlot(
       target,
       [{
         type: "scatter3d",
-        mode: "markers+text",
+        ...traceStyle(landscape.marks),
         x: usable.map((p) => p.x),
         y: usable.map((p) => p.y),
         z: usable.map((p) => p.z),
@@ -223,9 +224,7 @@ export function createMap(state, renderAxes) {
       if (last === null) last = now;
       if (now - last >= 33 && visible && !document.hidden && !landscape.fullscreenBusy) {
         angle += SPEED * Math.min(now - last, 100);
-        Plotly.relayout(target, {
-          "scene.camera.eye": { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: eye.z },
-        });
+        moveCamera(target, { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: eye.z });
         last = now;
       }
       requestAnimationFrame(frame);
@@ -250,12 +249,12 @@ export function createMap(state, renderAxes) {
       const [a, b] = [...fingers.values()];
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
-    function moveCamera(change) {
+    function turnBy(change) {
       const queued = eye !== null;
       eye = change(eye || toSpherical(target.layout.scene.camera.eye));
       if (queued) return;
       requestAnimationFrame(() => {
-        if (inDepth()) Plotly.relayout(target, { "scene.camera.eye": fromSpherical(eye) });
+        if (inDepth()) moveCamera(target, fromSpherical(eye));
         eye = null;
       });
     }
@@ -286,7 +285,7 @@ export function createMap(state, renderAxes) {
         if (!dragging) beginDrag();
         const fit = toSpherical(START_EYE(target)).r;
         const factor = before / spread();
-        moveCamera((at) => ({ ...at, r: Math.min(Math.max(at.r * factor, fit * 0.35), fit * 1.3) }));
+        turnBy((at) => ({ ...at, r: Math.min(Math.max(at.r * factor, fit * 0.35), fit * 1.3) }));
         return;
       }
       if (!dragging) {
@@ -299,7 +298,7 @@ export function createMap(state, renderAxes) {
       fingers.set(event.pointerId, now);
       // Half a turn for a swipe across the whole screen.
       const perPixel = Math.PI / target.clientWidth;
-      moveCamera((at) => ({
+      turnBy((at) => ({
         ...at,
         az: at.az - (now.x - last.x) * perPixel,
         el: Math.min(Math.max(at.el + (now.y - last.y) * perPixel, 0.05), 1.45),
@@ -452,6 +451,12 @@ export function createMap(state, renderAxes) {
   // flattened the map, this also turns the opening into the caption.
   function setFlat(flat, { animate = true } = {}) {
     showView(flat);
+    if (landscape.has3d === null) {
+      // The map is not drawn yet, and takes the chosen view once it is (see
+      // wantsFlat). The page around it does not wait.
+      if (flat) morphed();
+      return;
+    }
     if (!landscape.has3d || !window.Plotly || landscape.flat === flat) {
       landscape.flat = flat;
       return;
@@ -547,6 +552,10 @@ export function createMap(state, renderAxes) {
   // map itself is set to match once drawn, below).
   const returning = visit.read();
   if (returning.formed) morphed({ glide: false });
+  // The view to draw the map in: flat for a shared link to the flat map, and
+  // once formed as it was left, or chosen while the map was loading.
+  const wantsFlat = () => new URLSearchParams(location.search).get("view") === "flat"
+    || (morph.done && visit.read().view !== "depth");
 
   function scheduleMorph() {
     if (morph.done || morph.queued) return;
@@ -611,6 +620,65 @@ export function createMap(state, renderAxes) {
   // projected to the screen. The flat map gets its axis labels this way
   // too, with the share each axis explains.
   const frameEl = () => document.getElementById("plot-frame");
+  let tipLogo = null;  // the logo whose tooltip is shown
+  function placeTip() {
+    if (!tipLogo) return;
+    const at = tipLogo.style.transform.match(/-?[\d.]+(?=px)/g) || [0, 0];
+    document.getElementById("map-tip").style.transform =
+      `translate(${at[0]}px, ${at[1]}px) translate(-50%, calc(-100% - 18px))`;
+  }
+  function hideTip() {
+    tipLogo = null;
+    document.getElementById("map-tip").hidden = true;
+  }
+
+  // The logos lie over Plotly's scene. Pressing the mouse on one starts a
+  // drag there, and zooming goes through; a press that stays in place still
+  // opens the party. While the button is down the logos let the mouse
+  // through, so the map does not stall where the drag crosses one.
+  function dragThroughLogos(layer) {
+    const target = document.getElementById("plot-3d");
+    const surface = frameEl();
+    let byMouse = false;  // not the mouse events a browser makes of a tap
+    let pressed = null;
+    surface.addEventListener("pointerdown", (event) => { byMouse = event.pointerType === "mouse"; }, { capture: true });
+    surface.addEventListener("mousedown", (event) => {
+      if (!byMouse || !event.isTrusted || event.button !== 0) return;
+      const link = event.target.closest(".map-logo");
+      const onMap = link || target.contains(event.target);
+      if (!onMap || (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey))) return;
+      layer.classList.add("is-dragging");
+      if (!link) return;
+      event.preventDefault();  // no dragging of the link itself
+      pressed = { link, x: event.clientX, y: event.clientY, moved: false };
+      hideTip();
+      landscape.stopRotating?.();
+      landscape.showDetails?.();
+      forwardToScene(target, event);
+    });
+    window.addEventListener("mousemove", (event) => {
+      if (!(event.buttons & 1)) release();  // let go outside the window
+      if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 5) pressed.moved = true;
+    }, { capture: true });
+    const release = () => {
+      const press = pressed;
+      pressed = null;
+      layer.classList.remove("is-dragging");
+      return press;
+    };
+    window.addEventListener("blur", release);
+    window.addEventListener("mouseup", (event) => {
+      if (event.button !== 0) return;
+      const press = release();
+      if (press && !press.moved) press.link.click();
+    }, { capture: true });
+    layer.addEventListener("wheel", (event) => {
+      if (!surface.classList.contains("is-fullscreen")) return;  // scrolls the page
+      event.preventDefault();
+      forwardToScene(target, event);
+    }, { passive: false });
+  }
+
   function buildLogos(usable) {
     const layer = document.getElementById("map-logos");
     const tip = document.getElementById("map-tip");
@@ -622,11 +690,11 @@ export function createMap(state, renderAxes) {
         tip.replaceChildren(p.name, el("span", {},
           `PC1 ${number(p.x, 1)} · PC2 ${number(p.y, 1)} · PC3 ${number(p.z, 1)}`));
         tip.hidden = false;
-        const at = link.style.transform.match(/-?[\d.]+(?=px)/g) || [0, 0];
-        tip.style.transform = `translate(${at[0]}px, ${at[1]}px) translate(-50%, calc(-100% - 18px))`;
+        tipLogo = link;
+        placeTip();
       };
       for (const type of ["mouseenter", "focus"]) link.addEventListener(type, show);
-      for (const type of ["mouseleave", "blur"]) link.addEventListener(type, () => { tip.hidden = true; });
+      for (const type of ["mouseleave", "blur"]) link.addEventListener(type, hideTip);
       return link;
     }));
     onFocus((partyId) => {
@@ -634,7 +702,19 @@ export function createMap(state, renderAxes) {
       layer.querySelectorAll(".map-logo").forEach((link) =>
         link.classList.toggle("is-focus", Number(link.dataset.party) === partyId));
     });
+    dragThroughLogos(layer);
     requestAnimationFrame(drawOverlay);
+  }
+
+  // While the map moves, each logo has its own layer, so it moves without
+  // being repainted. Not once still: repainted at their size they are
+  // sharper than a scaled layer.
+  let logosStill;
+  function logosMove() {
+    const layer = document.getElementById("map-logos");
+    layer.classList.add("is-moving");
+    clearTimeout(logosStill);
+    logosStill = setTimeout(() => layer.classList.remove("is-moving"), 200);
   }
 
   let overlaySignature = "";
@@ -651,9 +731,12 @@ export function createMap(state, renderAxes) {
     overlaySignature = signature;
 
     if (landscape.marks === "logos") {
+      logosMove();
       // Big in depth and bigger still once flat, where they are the map;
       // in depth, nearer parties larger than those further back.
-      const base = 1.15 + 0.2 * landscape.flatness;
+      // They are laid out at twice their size (home.css) and only ever
+      // scaled down, as a layer scaled up while the map moves is blurred.
+      const base = (1.15 + 0.2 * landscape.flatness) / 2;
       const placed = landscape.usable.map((p) => project(p.x, p.y, p.z));
       const meanDistance = placed.reduce((sum, at) => sum + at.distance, 0) / placed.length;
       document.querySelectorAll("#map-logos .map-logo").forEach((link, i) => {
@@ -663,6 +746,7 @@ export function createMap(state, renderAxes) {
           `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -50%) scale(${(base * near).toFixed(3)})`;
         link.style.zIndex = Math.round((1 - at.depth) * 1000);  // nearer on top
       });
+      placeTip();
     }
     // Flat: name each axis, with its share, beside the map's edge.
     const [xRange, yRange] = landscape.ranges;
@@ -686,23 +770,33 @@ export function createMap(state, renderAxes) {
   new IntersectionObserver(([entry]) => { heroInView = entry.isIntersecting; })
     .observe(document.getElementById("hero"));
 
-  // Dots (Plotly's points and names) or logos (the layer above).
+  // Nothing drawn under the logos, but the trace stays: without one Plotly
+  // drops the scene too. Not opacity 0: see-through points slow down every
+  // frame.
+  const traceStyle = (marks) => marks === "dots"
+    ? { mode: "markers+text", hoverinfo: "all" }
+    : { mode: "none", hoverinfo: "skip" };
+
+  // The legend explains the points' colours, which the logos do not use.
+  function showLegend() {
+    document.querySelectorAll(".hero-legend").forEach((node) => {
+      node.hidden = false;
+      node.classList.toggle("is-unused", landscape.marks !== "dots");
+    });
+  }
+
+  // Logos (the layer above, the default) or dots (Plotly's points and names).
   function setMarks(mode) {
     landscape.marks = mode;
     visit.save({ marks: mode });
     document.querySelectorAll("#map-controls [data-marks]").forEach((button) =>
       button.setAttribute("aria-pressed", String(button.dataset.marks === mode)));
     document.getElementById("map-logos").hidden = mode !== "logos";
-    document.getElementById("map-tip").hidden = true;
+    hideTip();
     overlaySignature = "";
     if (landscape.has3d && window.Plotly) {
-      // Hidden, not removed: without a trace Plotly drops the scene too.
-      const dots = mode === "dots";
-      Plotly.restyle(document.getElementById("plot-3d"), {
-        mode: dots ? "markers+text" : "markers",
-        "marker.opacity": dots ? 1 : 0,
-        hoverinfo: dots ? "all" : "skip",
-      });
+      showLegend();
+      Plotly.restyle(document.getElementById("plot-3d"), traceStyle(mode));
       landscape.showDetails?.();
     }
   }
@@ -765,7 +859,7 @@ export function createMap(state, renderAxes) {
     );
     document.getElementById("stat-parties").textContent = parties.length;
     landscape.variance = variance;
-    renderMapShare(landscape.flat);
+    renderMapShare(wantsFlat());
 
     const focus = document.getElementById("focus");
     const points = toPoints(parties);
@@ -787,27 +881,29 @@ export function createMap(state, renderAxes) {
       return;
     }
     await plotlyLoaded;
+    // Drawing the map blocks the page for a while, so let the chapters appear
+    // first. A slow answer does not hold up the map for long.
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    await Promise.race([requests.matrix.catch(() => null), pause(500)]);
+    await pause(50);  // time to paint them
     landscape.has3d = renderPca3d(points, variance);
     if (!landscape.has3d) {
       document.getElementById("plot-3d").replaceChildren(
         el("div", { className: "placeholder" }, t("No 3D scores yet. Run the analysis first.")));
       return;
     }
-    // A shared link to the flat map opens flat; back on the page in this
-    // visit, the map is as it was left.
-    if (new URLSearchParams(location.search).get("view") === "flat") {
+    if (!window.Plotly) return;
+    // Catch up with what the visitor did while the map was loading.
+    if (wantsFlat()) {
       setFlat(true, { animate: false });
-    } else if (returning.formed) {
+    } else if (morph.done) {
       landscape.stopRotating?.();
       landscape.showDetails?.();
-      if (returning.view === "depth") {
-        showView(false);
-        settleScene(false);
-      } else {
-        setFlat(true, { animate: false });
-      }
+      showView(false);
+      settleScene(false);
     }
-    if (returning.marks === "logos") setMarks("logos");
+    scheduleMorph();  // scrolled already
+    if (frame.classList.contains("is-fullscreen")) setFullscreen(true);
   })().catch((error) => {
     document.getElementById("plot-3d").replaceChildren(
       el("div", { className: "placeholder" }, t("Could not load the landscape: {error}", { error: error.message }))
@@ -819,7 +915,7 @@ export function createMap(state, renderAxes) {
     depth: null,
     flat: false,
     flatness: 0,
-    marks: "dots",
+    marks: "logos",
     markerSize: null,
     textSize: null,
     usable: [],
@@ -829,10 +925,13 @@ export function createMap(state, renderAxes) {
     showDetails: null,
     stopRotating: null,
   };
-  // Plotly loads with `defer`, which runs before DOMContentLoaded.
+  if (returning.marks === "dots") setMarks("dots");  // before the map is drawn
+  // Plotly is large and runs after this script, so the rest of the page does
+  // not wait for it. Also resolves when it fails to load (see renderPca3d).
   const plotlyLoaded = new Promise((resolve) => {
-    if (document.readyState !== "loading") resolve();
-    else document.addEventListener("DOMContentLoaded", resolve, { once: true });
+    if (window.Plotly) resolve();
+    const script = document.getElementById("plotly-script");
+    for (const type of ["load", "error"]) script.addEventListener(type, resolve, { once: true });
   });
   document.getElementById("plot-3d").replaceChildren(el("div", { className: "placeholder" }, t("Loading the map…")));
 

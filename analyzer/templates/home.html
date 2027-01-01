@@ -8,6 +8,7 @@
 
 {% block styles %}
   <link rel="stylesheet" href="{% asset 'chartist/home.css' %}">
+  {% module_preloads 'chartist/home' %}
 {% endblock %}
 
 {% block hero %}
@@ -28,7 +29,7 @@
       <div class="plot" id="plot-3d"></div>
       <!-- Logos and axis labels drawn over the map, following its camera. -->
       <div class="map-overlay" id="map-overlay">
-        <div class="map-logos" id="map-logos" hidden></div>
+        <div class="map-logos" id="map-logos"></div>
         <a class="map-axis" id="axis-x" href="/component/1/" hidden></a>
         <a class="map-axis vertical" id="axis-y" href="/component/2/" hidden></a>
         <div class="map-tip" id="map-tip" hidden></div>
@@ -50,11 +51,11 @@
             <p class="chapter-num">01</p>
             <h2>{% translate "The map" %}</h2>
             <p class="map-total" id="map-total"></p>
+            <p class="hint" id="map-hint"></p>
             <div class="hero-legend" hidden>
               <span class="legend-lo"></span><span class="bar" aria-hidden="true"></span><span class="legend-hi"></span>
               <span>· {% translate "main divide" %}</span>
             </div>
-            <p class="hint" id="map-hint"></p>
           </div>
         </div>
         <div class="map-controls" id="map-controls" role="toolbar" aria-label="{% translate 'Map' %}" inert>
@@ -68,8 +69,8 @@
           <div class="row">
             <span class="label" id="label-marks">{% translate "Parties as" %}</span>
             <div class="segmented map-seg" role="group" aria-labelledby="label-marks">
-              <button type="button" data-marks="dots" aria-pressed="true">{% translate "Dots" %}</button>
-              <button type="button" data-marks="logos" aria-pressed="false">{% translate "Logos" %}</button>
+              <button type="button" data-marks="dots" aria-pressed="false">{% translate "Dots" %}</button>
+              <button type="button" data-marks="logos" aria-pressed="true">{% translate "Logos" %}</button>
             </div>
           </div>
           <div class="row">
@@ -184,10 +185,8 @@
   </section>
 {% endblock %}
 
-{% block libraries %}
-  <script src="{% static 'chartist/vendor/plotly-gl3d-4.1.1.min.js' %}" defer></script>
-{% endblock %}
-
 {% block scripts %}
   <script type="module" src="{% asset 'chartist/home.js' %}"></script>
+  {# After the page's own script: deferred scripts run in order, and this one is large. #}
+  <script id="plotly-script" src="{% static 'chartist/vendor/plotly-gl3d-4.1.1.min.js' %}" defer></script>
 {% endblock %}

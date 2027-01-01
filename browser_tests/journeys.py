@@ -1,16 +1,21 @@
 """Run separately: python manage.py test browser_tests.journeys."""
 
 import re
+from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
+from threading import Lock
 
+from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.http import HttpRequest, HttpResponse
 from django.test import override_settings
 from playwright.sync_api import (
     Browser,
     BrowserContext,
     Page,
     Playwright,
+    Route,
     expect,
     sync_playwright,
 )
@@ -25,8 +30,27 @@ from analyzer.models import (
 from scraper.models import ParliamentaryItem, Party, PartyVote, VoteType
 
 
+class OneRequestAtATime:
+    """
+    The test server's threads share one connection to the in-memory database.
+    Used by two at once, it gives errors or wrong rows.
+    """
+
+    lock = Lock()
+
+    def __init__(
+        self, get_response: Callable[[HttpRequest], HttpResponse]
+    ) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        with self.lock:
+            return self.get_response(request)
+
+
 @override_settings(
     DEBUG=True,
+    MIDDLEWARE=[f"{__name__}.OneRequestAtATime", *settings.MIDDLEWARE],
     LANGUAGE_CODE="en",
     INTERNAL_IPS=[],
     ALLOWED_HOSTS=["localhost", "127.0.0.1", "testserver"],
@@ -265,7 +289,20 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(
             controls.get_by_role("button", name="2D", exact=True)
         ).to_have_attribute("aria-pressed", "true")
-        controls.get_by_role("button", name="Logos", exact=True).click()
+        logos = controls.get_by_role("button", name="Logos", exact=True)
+        first_logo = self.page.locator("#map-logos .map-logo").first
+        expect(logos).to_have_attribute("aria-pressed", "true")
+        expect(first_logo).to_be_visible()
+        legend = self.page.locator(".map-caption .hero-legend")
+        unused = re.compile("is-unused")  # the logos have no such colours
+        expect(legend).to_have_class(unused)
+        controls.get_by_role("button", name="Dots", exact=True).click()
+        expect(first_logo).to_be_hidden()
+        expect(legend).not_to_have_class(unused)
+        self.page.reload()  # the choice is kept for the visit
+        expect(logos).to_have_attribute("aria-pressed", "false")
+        expect(first_logo).to_be_hidden()
+        logos.click()
         controls.get_by_role(
             "combobox", name="Highlight", exact=True
         ).select_option(str(self.parties[0].pk))
@@ -289,6 +326,153 @@ class BrowserJourneys(StaticLiveServerTestCase):
         expect(self.page.get_by_role("heading", level=1)).to_contain_text(
             "Party 0"
         )
+
+    def test_page_works_without_the_chart_library(self) -> None:
+        self.page.route("**/plotly-gl3d-*", lambda route: route.abort())
+        self.page.goto(f"{self.live_server_url}/")
+        expect(self.page.locator("#plot-3d")).to_contain_text(
+            "Could not load the 3D chart library."
+        )
+        expect(self.page.locator("#party-grid .entry")).to_have_count(4)
+
+    def test_map_does_not_wait_long_for_the_chapters(self) -> None:
+        held: list[Route] = []
+        self.page.route(
+            "**/api/v1/agreement/*", lambda route: held.append(route)
+        )
+        self.page.goto(f"{self.live_server_url}/")
+        expect(self.page.locator("#map-logos .map-logo")).to_have_count(3)
+        self.assertEqual(1, len(held))
+        # The map takes the place of the message that it is loading.
+        expect(self.page.locator("#plot-3d .placeholder")).to_have_count(0)
+        held[0].continue_()
+        expect(self.page.locator("#party-grid .entry")).to_have_count(4)
+
+    def test_map_catches_up_with_what_happened_while_it_loaded(self) -> None:
+        scene = "document.getElementById('plot-3d')._fullLayout?.scene"
+
+        def explore(page: Page) -> None:
+            page.locator("#map-start").click()
+            # The page does not wait for the map.
+            expect(page.locator("#hero")).to_have_class(re.compile("morphed"))
+
+        def scroll(page: Page) -> None:
+            page.evaluate("""scrollTo({
+                top: document.getElementById("hero").offsetHeight,
+                behavior: "instant",
+            })""")
+
+        def back_to_3d(page: Page) -> None:
+            explore(page)
+            page.locator("[data-view=depth]").click()
+
+        def fullscreen(page: Page) -> None:
+            explore(page)
+            page.locator("#fullscreen").click()
+
+        for act, flat in [
+            (explore, True),
+            (scroll, True),
+            (back_to_3d, False),
+            (fullscreen, True),
+        ]:
+            with self.subTest(act=act.__name__):
+                context = self.browser.new_context(
+                    viewport={"width": 1200, "height": 800}
+                )
+                page = context.new_page()
+                page.on(
+                    "pageerror", lambda error: self.errors.append(str(error))
+                )
+                held: list[Route] = []
+                page.route("**/plotly-gl3d-*", lambda route: held.append(route))
+                page.goto(f"{self.live_server_url}/", wait_until="commit")
+                expect(page.locator("#party-grid .entry")).to_have_count(4)
+                act(page)
+                self.assertFalse(page.evaluate("Boolean(window.Plotly)"))
+                held[0].continue_()
+                page.wait_for_function(
+                    f"{scene} && ({scene}.aspectratio.z < 0.01) === {str(flat).lower()}"
+                    " && document.getElementById('hero')"
+                    ".classList.contains('morphed')"
+                )
+                expect(
+                    page.locator(f"[data-view={'flat' if flat else 'depth'}]")
+                ).to_have_attribute("aria-pressed", "true")
+                self.assertFalse(
+                    page.evaluate(
+                        "document.getElementById('map-controls').inert"
+                    )
+                )
+                if act is fullscreen:
+                    page.wait_for_function(f"{scene}.domain.y[1] === 0.97")
+                context.close()
+
+    def test_mouse_drags_and_zooms_the_map_from_a_logo(self) -> None:
+        self.page.emulate_media(reduced_motion="reduce")
+        self.page.goto(f"{self.live_server_url}/")
+        logo = self.page.locator("#map-logos .map-logo").last
+        expect(logo).to_be_visible()
+        eye = """() => {
+            const { x, y, z } = document.getElementById("plot-3d")
+                ._fullLayout.scene._scene.getCamera().eye;
+            return { angle: Math.atan2(y, x), distance: Math.hypot(x, y, z) };
+        }"""
+
+        def point_at_logo() -> tuple[float, float]:
+            self.page.wait_for_timeout(400)
+            box = logo.bounding_box()
+            assert box is not None
+            x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+            self.page.mouse.move(x, y)
+            return x, y
+
+        # The first press draws the axes, and Plotly misses the movement
+        # meanwhile (also beside the logos); have them drawn already.
+        self.page.locator("#plot-3d").dispatch_event("keydown")
+        x, y = point_at_logo()
+        before = self.page.evaluate(eye)
+        self.page.mouse.down()
+        self.page.mouse.move(x - 160, y, steps=8)
+        self.page.mouse.up()
+        self.page.wait_for_timeout(300)
+        after = self.page.evaluate(eye)
+        self.assertNotAlmostEqual(before["angle"], after["angle"], places=1)
+        self.assertEqual("/", self.page.evaluate("location.pathname"))
+
+        self.page.evaluate("document.getElementById('fullscreen').click()")
+        point_at_logo()
+        before = self.page.evaluate(eye)
+        # Plotly zooms by the time since its last frame: one step can be tiny.
+        for _ in range(10):
+            self.page.mouse.wheel(0, 200)
+            self.page.wait_for_timeout(100)
+        self.page.wait_for_function(
+            f"before => Math.abs(({eye})().distance - before) > 0.05",
+            arg=before["distance"],
+            timeout=5000,
+        )
+
+        # A press the window never sees the end of is dropped.
+        point_at_logo()
+        self.page.mouse.down()
+        expect(self.page.locator("#map-logos")).to_have_class(
+            re.compile("is-dragging")
+        )
+        self.page.evaluate("window.dispatchEvent(new Event('blur'))")
+        expect(self.page.locator("#map-logos")).not_to_have_class(
+            re.compile("is-dragging")
+        )
+        self.page.mouse.move(5, 5)
+        self.page.mouse.up()
+        self.page.wait_for_timeout(300)
+        self.assertEqual("/", self.page.evaluate("location.pathname"))
+
+        # A press that stays in place opens the party.
+        point_at_logo()
+        self.page.mouse.down()
+        self.page.mouse.up()
+        expect(self.page).to_have_url(re.compile(r"/party/\d+/$"))
 
     def test_phone_map_turns_by_swiping_and_page_fits(self) -> None:
         context = self.browser.new_context(

@@ -339,7 +339,7 @@ class TestPartyDetailPage(TestCase):
         party.logo_length = 3
         party.save()
         response = self.client.get(reverse("party-detail", args=[party.id]))
-        self.assertContains(response, f'src="/party/{party.id}/logo/?v=3"')
+        self.assertContains(response, f'src="/party/{party.id}/logo/?v=3-2"')
 
 
 class TestPartyLogo(TestCase):
@@ -364,7 +364,7 @@ class TestPartyLogo(TestCase):
         party.logo_length = 3
         party.save()
         data = self.client.get(f"/api/v1/parties/{party.id}/").json()
-        self.assertEqual(f"/party/{party.id}/logo/?v=3", data["logo_url"])
+        self.assertEqual(f"/party/{party.id}/logo/?v=3-2", data["logo_url"])
 
 
 class TestMotionPages(TestCase):

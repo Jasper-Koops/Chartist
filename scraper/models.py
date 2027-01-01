@@ -43,9 +43,11 @@ class Party(models.Model):
     @property
     def logo_url(self) -> str | None:
         # Versioned by size, so browsers can cache it and still see a new one.
+        # The 2 is for how the import stores logos (scaled down): raise it
+        # when that changes, or caches keep serving the old files.
         if not self.logo_length:
             return None
-        return f"/party/{self.pk}/logo/?v={self.logo_length}"
+        return f"/party/{self.pk}/logo/?v={self.logo_length}-2"
 
 
 class PartyLogo(models.Model):

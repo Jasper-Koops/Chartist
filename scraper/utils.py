@@ -25,6 +25,7 @@ from scraper.dto import (
     ZaakBesluitDTO,
     StemmingDTO,
 )
+from scraper.logos import shrink_logo
 from scraper.mapper import (
     document_source_from_dto,
     party_from_dto,
@@ -316,7 +317,8 @@ class ParliamentApi:
 
     def import_logos(self, fracties: list[FractieDTO]) -> None:
         """
-        Download the logo of each party, when it is new or changed.
+        Download the logo of each party, when it is new or changed, and
+        store it scaled down (see `shrink_logo`).
 
         The API reports a logo's size (`ContentLength`); a logo is only
         downloaded when that differs from the stored one, so a regular import
@@ -372,10 +374,11 @@ class ParliamentApi:
                     extra={"party_id": fractie.Id, "error": str(e)},
                 )
                 continue
+            image, content_type = shrink_logo(r.content, content_type)
             with transaction.atomic():
                 PartyLogo.objects.update_or_create(
                     party=party,
-                    defaults={"image": r.content, "content_type": content_type},
+                    defaults={"image": image, "content_type": content_type},
                 )
                 party.logo_length = length
                 party.save(update_fields=["logo_length"])

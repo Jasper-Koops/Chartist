@@ -450,6 +450,12 @@ export function createMap(state, renderAxes) {
   // flattened the map, this also turns the opening into the caption.
   function setFlat(flat, { animate = true } = {}) {
     showView(flat);
+    if (landscape.has3d === null) {
+      // The map is not drawn yet, and takes the chosen view once it is (see
+      // wantsFlat). The page around it does not wait.
+      if (flat) morphed();
+      return;
+    }
     if (!landscape.has3d || !window.Plotly || landscape.flat === flat) {
       landscape.flat = flat;
       return;
@@ -545,6 +551,10 @@ export function createMap(state, renderAxes) {
   // map itself is set to match once drawn, below).
   const returning = visit.read();
   if (returning.formed) morphed({ glide: false });
+  // The view to draw the map in: flat for a shared link to the flat map, and
+  // once formed as it was left, or chosen while the map was loading.
+  const wantsFlat = () => new URLSearchParams(location.search).get("view") === "flat"
+    || (morph.done && visit.read().view !== "depth");
 
   function scheduleMorph() {
     if (morph.done || morph.queued) return;
@@ -646,13 +656,19 @@ export function createMap(state, renderAxes) {
       forwardToScene(target, event);
     });
     window.addEventListener("mousemove", (event) => {
+      if (!(event.buttons & 1)) release();  // let go outside the window
       if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 5) pressed.moved = true;
     }, { capture: true });
-    window.addEventListener("mouseup", (event) => {
-      if (event.button !== 0) return;
-      layer.classList.remove("is-dragging");
+    const release = () => {
       const press = pressed;
       pressed = null;
+      layer.classList.remove("is-dragging");
+      return press;
+    };
+    window.addEventListener("blur", release);
+    window.addEventListener("mouseup", (event) => {
+      if (event.button !== 0) return;
+      const press = release();
       if (press && !press.moved) press.link.click();
     }, { capture: true });
     layer.addEventListener("wheel", (event) => {
@@ -842,7 +858,7 @@ export function createMap(state, renderAxes) {
     );
     document.getElementById("stat-parties").textContent = parties.length;
     landscape.variance = variance;
-    renderMapShare(landscape.flat);
+    renderMapShare(wantsFlat());
 
     const focus = document.getElementById("focus");
     const points = toPoints(parties);
@@ -870,20 +886,18 @@ export function createMap(state, renderAxes) {
         el("div", { className: "placeholder" }, t("No 3D scores yet. Run the analysis first.")));
       return;
     }
-    // A shared link to the flat map opens flat; back on the page in this
-    // visit, the map is as it was left.
-    if (new URLSearchParams(location.search).get("view") === "flat") {
+    if (!window.Plotly) return;
+    // Catch up with what the visitor did while the map was loading.
+    if (wantsFlat()) {
       setFlat(true, { animate: false });
-    } else if (returning.formed) {
+    } else if (morph.done) {
       landscape.stopRotating?.();
       landscape.showDetails?.();
-      if (returning.view === "depth") {
-        showView(false);
-        settleScene(false);
-      } else {
-        setFlat(true, { animate: false });
-      }
+      showView(false);
+      settleScene(false);
     }
+    scheduleMorph();  // scrolled already
+    if (frame.classList.contains("is-fullscreen")) setFullscreen(true);
   })().catch((error) => {
     document.getElementById("plot-3d").replaceChildren(
       el("div", { className: "placeholder" }, t("Could not load the landscape: {error}", { error: error.message }))

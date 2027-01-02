@@ -40,8 +40,18 @@ are in this file; `nl` comes from the view.{% endcomment %}
         <p>{% if nl %}Partijen stemmen over duizenden moties. Dat is te veel om in één keer te overzien. Daarom vatten we al die stemmen samen in een kaart. Hoe dat werkt, laten we zien met drie verzonnen partijen en een paar moties.{% else %}Parties vote on thousands of motions. That is too much to take in at once, so we summarise all those votes in a map. We show how this works with three made-up parties and a few motions.{% endif %}</p>
         <h3>{% if nl %}Stap 1: van stemmen naar punten{% else %}Step 1: from votes to points{% endif %}</h3>
         <p>{% if nl %}Een stem voor telt als 1, een stem tegen als −1. Geef elke motie een eigen as, dan wordt elke partij een punt. Achter de naam staan de coördinaten: de stemmen over motie 1, motie 2, enzovoort.{% else %}A vote for counts as 1, a vote against as −1. Give each motion its own axis, and each party becomes a point. The coordinates follow the name: the votes on motion 1, motion 2, and so on.{% endif %}</p>
+        <p>{% if nl %}Hieronder voegen we steeds een motie toe. Klik op een stem om die te veranderen. De andere voorbeelden veranderen mee.{% else %}Below, we add one motion at a time. Click a vote to change it. The other examples change with it.{% endif %}</p>
         <figure>
-          <div class="widget" id="w-votes"></div>
+          <div class="widget" id="w-votes-1"></div>
+        </figure>
+        <figure>
+          <div class="widget" id="w-votes-2"></div>
+        </figure>
+        <figure>
+          <div class="widget" id="w-votes-3"></div>
+        </figure>
+        <figure>
+          <div class="widget" id="w-votes-4"></div>
         </figure>
         <p>{% if nl %}Bij vier moties raak je het overzicht dus al kwijt. In het echt stemmen partijen over duizenden moties.{% else %}So with four motions you already lose the overview. In reality, parties vote on thousands of motions.{% endif %}</p>
         <h3>{% if nl %}Stap 2: zoek de as die het meeste laat zien{% else %}Step 2: find the axis that shows the most{% endif %}</h3>

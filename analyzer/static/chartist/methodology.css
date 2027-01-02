@@ -84,8 +84,7 @@
 .explain .votes.sums-grid { grid-template-columns: auto 1fr 1fr auto; }
 .explain .votes .total { min-width: 56px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .explain .widget svg text { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
-.explain .slider[hidden] { display: none; }
-.explain .slider:not([hidden]) { display: block; max-width: 400px; margin: 14px auto 0; }
+.explain .slider { display: block; max-width: 400px; margin: 14px auto 0; }
 .explain .slider input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--data-lo); }
 .explain .share { position: relative; height: 36px; max-width: 400px; margin: 12px auto 0; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
 .explain .share span { display: block; height: 100%; background: var(--accent); }

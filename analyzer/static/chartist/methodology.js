@@ -158,24 +158,7 @@ const button = (text, onclick) => el("button", { type: "button", className: "btn
   }
 
   // Step 1: votes become points, on a line, in a plane, in a cube and in
-  // the flat shadow of a four-dimensional cube.
-  let motions = 1;
-  let turn = 30; // the cube, in degrees
-  let fourthTurn = 0; // the 4D cube, through its fourth direction
-  const picture = drawing(340, 284);
-  const heads = [0, 1, 2, 3].map((motion) => el("span", {}, `${MOTION} ${motion + 1}`));
-  const cells = NAMES.map((_, party) => heads.map((_, motion) => voteButton(party, motion, { value: false })));
-  const table = el("div", { className: "votes" }, el("span"), ...heads,
-    ...NAMES.flatMap((name, party) => [el("strong", {}, `${PARTY} ${name}`), ...cells[party]]));
-  const sizes = [1, 2, 3, 4].map((count) => el("button", { type: "button", onclick: () => { motions = count; updateAll(); } },
-    `${count} ${count === 1 ? say("motie", "motion") : say("moties", "motions")}`));
-  const turnText = el("span");
-  const turnSlider = el("input", { type: "range", min: -180, max: 180, step: 1, oninput: () => {
-    if (motions === 4) fourthTurn = Number(turnSlider.value); else turn = Number(turnSlider.value);
-    updateAll();
-  } });
-  const turnLabel = el("label", { className: "slider" }, turnText, turnSlider);
-  const explanation = el("p", { className: "readout", ariaLive: "polite" });
+  // the flat shadow of a four-dimensional cube. Each has its own widget.
   // How easy it is to see, then why.
   const EXPLANATIONS = [
     [say("Makkelijk te zien.", "Easy to see."),
@@ -187,70 +170,82 @@ const button = (text, onclick) => el("button", { type: "button", className: "btn
     [say("Vrijwel onmogelijk te zien zonder wiskundige trucs.", "Almost impossible to see without mathematical tricks."),
       say("Vier moties hebben 16 plekken en een vierde richting nodig, en die bestaat in onze ruimte niet. Dit is een trucje: de platte schaduw van een vierdimensionale kubus. Wie echt dicht bij elkaar staat, kun je er niet meer uit aflezen.", "Four motions have 16 places and need a fourth direction, which our space does not have. This is a trick: the flat shadow of a four-dimensional cube. You can no longer tell from it who is really close together.")],
   ];
-  widget("w-votes", say("Kies het aantal moties en klik op een stem om die te veranderen.", "Choose the number of motions, and click a vote to change it."),
-    el("div", { className: "actions" }, el("div", { className: "segmented" }, ...sizes)),
-    el("div", { className: "panels" }, el("div", {}, table, el("div", { className: "actions" }, resetButton())), el("div", {}, picture, turnLabel)),
-    explanation);
-
-  // Where a corner of the (hyper)cube lands on the flat drawing.
-  function project([one, two, three, four]) {
+  // Where a corner of the (hyper)cube lands on the flat drawing. The slider
+  // turns the cube, or the 4D cube through its fourth direction.
+  function project([one, two, three, four], turn) {
     let [x, y, z, scale] = [one, two, three, 72];
     if (four !== undefined) {
-      // Turn through the fourth direction; what is further away in it is smaller.
-      const [cos, sin] = [Math.cos(radians(fourthTurn)), Math.sin(radians(fourthTurn))];
+      // What is further away in the fourth direction is smaller.
+      const [cos, sin] = [Math.cos(radians(turn)), Math.sin(radians(turn))];
       const far = one * sin + four * cos;
       x = one * cos - four * sin;
       scale = 118 / (3 - far);
     }
-    const [cos, sin] = [Math.cos(radians(four === undefined ? turn : 25)), Math.sin(radians(four === undefined ? turn : 25))];
+    const view = radians(four === undefined ? turn : 25);
+    const [cos, sin] = [Math.cos(view), Math.sin(view)];
     const depth = z * cos - x * sin;
     const tilt = radians(20);
     return { x: 170 + (x * cos + z * sin) * scale, y: 146 - (y * Math.cos(tilt) - depth * Math.sin(tilt)) * scale };
   }
-  function drawCube() {
+  function drawCube(picture, motions, turn) {
+    const place = (corner) => project(corner, turn);
     const corners = Array.from({ length: 2 ** motions }, (_, index) => Array.from({ length: motions }, (_, motion) => ((index >> motion) & 1 ? 1 : -1)));
     const edges = corners.flatMap((corner) => corner.flatMap((value, motion) => {
       if (value === 1) return [];
-      const [from, to] = [project(corner), project(corner.with(motion, 1))];
+      const [from, to] = [place(corner), place(corner.with(motion, 1))];
       return [svgLine(from.x, from.y, to.x, to.y, motion === 3 ? "drop" : "rule")];
     }));
-    const labels = pointLabels(motions, { short: true }).map((label) => ({ ...label, ...project(label.at) }));
+    const labels = pointLabels(motions, { short: true }).map((label) => ({ ...label, ...place(label.at) }));
     const texts = labels.map(({ x, y, text }) => svgText(x, y, "name mid", text));
     // Which edge belongs to which motion; in 4D that would only add clutter.
     const names = motions > 3 ? [] : [0, 1, 2].map((motion) => {
-      const [from, to] = [[-1, -1, -1], [-1, -1, -1].with(motion, 1)].map(project);
+      const [from, to] = [[-1, -1, -1], [-1, -1, -1].with(motion, 1)].map(place);
       return [svgText((from.x + to.x) / 2, 0, "soft mid", `${MOTION} ${motion + 1}`), (from.y + to.y) / 2 + 20];
     });
-    redraw(picture, describe(labels), [...edges, ...corners.map(project).map(({ x, y }) => svgDot(x, y, "corner", 3)),
+    redraw(picture, describe(labels), [...edges, ...corners.map(place).map(({ x, y }) => svgDot(x, y, "corner", 3)),
       ...labels.map(({ x, y }) => svgDot(x, y)), ...names.map(([text]) => text), ...texts]);
     spreadLabels(picture, [...texts.map((text, index) => [text, labels[index].y]), ...names]);
   }
-  updates.push(() => {
-    sizes.forEach((size, index) => { size.ariaPressed = String(index + 1 === motions); });
-    heads.forEach((head, motion) => { head.hidden = motion >= motions; });
-    cells.forEach((row) => row.forEach((cell, motion) => { cell.hidden = motion >= motions; }));
+  function drawLine(picture) {
+    const labels = pointLabels(1);
+    redraw(picture, describe(labels), [
+      svgLine(66, 150, 274, 150, "rule"), svgText(170, 200, "soft mid", `${MOTION} 1`),
+      svgText(62, 154, "soft end", voteWord(-1)), svgText(280, 154, "soft", voteWord(1)),
+      ...labels.map(({ at: [one] }) => svgDot(X(one), 150)),
+      ...labels.map(({ at: [one], text }) => svgText(X(one), one > 0 ? 132 : 178, "name mid", text)),
+    ]);
+  }
+  function drawPlane(picture) {
+    const { nodes, description } = planeNodes();
+    redraw(picture, description, nodes);
+  }
+
+  EXPLANATIONS.forEach(([ease, why], index) => {
+    const motions = index + 1;
+    const heads = Array.from({ length: motions }, (_, motion) => el("span", {}, `${MOTION} ${motion + 1}`));
+    const table = el("div", { className: "votes" }, el("span"), ...heads,
+      ...NAMES.flatMap((name, party) => [el("strong", {}, `${PARTY} ${name}`),
+        ...heads.map((_, motion) => voteButton(party, motion, { value: false }))]));
     table.style.gridTemplateColumns = `auto repeat(${motions}, minmax(0, 1fr))`;
-    const [ease, why] = EXPLANATIONS[motions - 1];
-    explanation.replaceChildren(el("strong", {}, ease), ` ${why}`);
-    turnLabel.hidden = motions < 3;
+    const picture = drawing(340, 284);
     // A line needs little height.
-    picture.setAttribute("viewBox", motions === 1 ? "0 96 340 120" : "0 0 340 284");
-    turnText.textContent = motions === 4 ? say("Draai door de vierde richting", "Turn through the fourth direction") : say("Draai de kubus", "Turn the cube");
-    turnSlider.value = motions === 4 ? fourthTurn : turn;
+    if (motions === 1) picture.setAttribute("viewBox", "0 96 340 120");
+
+    const drawingSide = el("div", {}, picture);
+    let draw = () => (motions === 1 ? drawLine : drawPlane)(picture);
     if (motions > 2) {
-      drawCube();
-    } else if (motions === 2) {
-      const { nodes, description } = planeNodes();
-      redraw(picture, description, nodes);
-    } else {
-      const labels = pointLabels(1);
-      redraw(picture, describe(labels), [
-        svgLine(66, 150, 274, 150, "rule"), svgText(170, 200, "soft mid", `${MOTION} 1`),
-        svgText(62, 154, "soft end", voteWord(-1)), svgText(280, 154, "soft", voteWord(1)),
-        ...labels.map(({ at: [one] }) => svgDot(X(one), 150)),
-        ...labels.map(({ at: [one], text }) => svgText(X(one), one > 0 ? 132 : 178, "name mid", text)),
-      ]);
+      const turnSlider = el("input", { type: "range", min: -180, max: 180, step: 1, oninput: () => draw() });
+      turnSlider.value = motions === 3 ? 30 : 0;
+      draw = () => drawCube(picture, motions, Number(turnSlider.value));
+      drawingSide.append(el("label", { className: "slider" },
+        motions === 3 ? say("Draai de kubus", "Turn the cube") : say("Draai door de vierde richting", "Turn through the fourth direction"), turnSlider));
     }
+    updates.push(() => draw());
+
+    const count = motions === 1 ? say("1 motie", "1 motion") : say(`${motions} moties`, `${motions} motions`);
+    widget(`w-votes-${motions}`, count,
+      el("div", { className: "panels" }, el("div", {}, table, el("div", { className: "actions" }, resetButton())), drawingSide),
+      el("p", { className: "readout" }, el("strong", {}, ease), ` ${why}`));
   });
 
   // Step 2: turn the axis until it shows the most.
